@@ -41,6 +41,31 @@ The bridge currently supports two."
   :type 'integer
   :group 'my-read-k)
 
+(defcustom my-read-k-show-images t
+  "When non-nil, show pictures in place of Kindle's \"画像\" placeholders.
+The bridge cuts them out of the Kindle.app window, which requires the macOS
+Screen Recording permission for Emacs.  Reconnect after changing this."
+  :type 'boolean
+  :group 'my-read-k)
+
+(defcustom my-read-k-image-scale 1.0
+  "Size of Kindle pictures relative to their size in the Kindle window.
+A picture which would not fit in the reading window is reduced further."
+  :type 'number
+  :group 'my-read-k)
+
+(defcustom my-read-k-image-linger-seconds 4
+  "Seconds continuous reading stays on a page holding only pictures.
+Zero turns the page as soon as the placeholder has been spoken."
+  :type 'number
+  :group 'my-read-k)
+
+(defconst my-read-k--image-placeholder "画像"
+  "Word which Kindle.app puts in its page text in place of a picture.")
+
+(defvar my-read-k--image-error nil
+  "Last picture error already reported in this connection.")
+
 (defvar my-read-k--bridge-command-function nil
   "Function returning the command for the active accessibility bridge.")
 
@@ -179,6 +204,100 @@ line, and common abbreviations are not treated as sentence endings."
     (string-join (append (and heading (list heading))
                          (nreverse sentences))
                  "\n")))
+
+(defun my-read-k--split-at-images (text)
+  "Split TEXT at Kindle's picture placeholders.
+Return a list of strings, with the symbol `image' for each placeholder.  Only a
+word standing alone is a placeholder, not one inside running text."
+  (let (parts words)
+    (dolist (word (split-string text "[[:space:]\u00a0]+" t))
+      (if (not (equal word my-read-k--image-placeholder))
+          (push word words)
+        (when words
+          (push (string-join (nreverse words) " ") parts)
+          (setq words nil))
+        (push 'image parts)))
+    (when words
+      (push (string-join (nreverse words) " ") parts))
+    (nreverse parts)))
+
+(defun my-read-k--image-spec (image)
+  "Return a descriptor for bridge IMAGE sized for the reading window, or nil."
+  (let ((type (intern (or (my-read-k--alist-get 'type image) "png")))
+        (data (my-read-k--alist-get 'data image))
+        (width (my-read-k--alist-get 'width image))
+        (height (my-read-k--alist-get 'height image))
+        (window (and (frame-live-p my-read-k--frame)
+                     (my/read-kindle-window my-read-k--frame))))
+    (unless (window-live-p window)
+      (setq window (selected-window)))
+    (when (and data width height (> width 0) (> height 0)
+               (display-images-p (window-frame window))
+               (image-type-available-p type))
+      (let* (;; A vertical book draws its section rules as tall thin bars.
+             (rule (> height (* 8 width)))
+             (factor (min my-read-k-image-scale
+                          (/ (* 0.95 (window-body-width window t))
+                             (float (if rule height width)))
+                          (/ (* 0.9 (window-body-height window t))
+                             (float (if rule width height))))))
+        (apply #'create-image (base64-decode-string data) type t
+               ;; The size is final: a large font must not enlarge it again.
+               :scale 1
+               :width (max 1 (round (* width factor)))
+               :height (max 1 (round (* height factor)))
+               (and rule '(:rotation 90)))))))
+
+(defun my-read-k--page-text (result &optional plain)
+  "Return the buffer text for RESULT, one sentence per line.
+When RESULT carries pictures, each placeholder becomes a paragraph of its own
+displaying the next picture.  The underlying text stays the placeholder, so
+sentence motion and speech treat it like any other line.  PLAIN omits the
+display properties, for callers which only need the text."
+  (let ((text (my-read-k--alist-get 'text result))
+        (images (and my-read-k-show-images
+                     (my-read-k--alist-get 'images result))))
+    (if (not images)
+        (my-read-k--one-sentence-per-line text)
+      (cl-flet ((next-picture ()
+                  (let* ((image (pop images))
+                         (spec (and image (not plain)
+                                    (my-read-k--image-spec image))))
+                    (if spec
+                        (propertize my-read-k--image-placeholder
+                                    'display spec)
+                      my-read-k--image-placeholder))))
+        (let (blocks)
+          (dolist (part (my-read-k--split-at-images text))
+            (push (if (eq part 'image)
+                      (next-picture)
+                    (my-read-k--one-sentence-per-line part))
+                  blocks))
+          ;; Kindle can render more pictures than it names.
+          (while images
+            (push (next-picture) blocks))
+          (string-join (nreverse blocks) "\n\n"))))))
+
+(defun my-read-k--picture-page-p ()
+  "Return non-nil when the displayed page holds nothing but pictures."
+  (and my-read-k-show-images
+       (my-read-k--alist-get 'images my-read-k--current-result)
+       (cl-every (lambda (part) (eq part 'image))
+                 (my-read-k--split-at-images
+                  (my-read-k--alist-get 'text my-read-k--current-result)))))
+
+(defun my-read-k--report-image-error (code)
+  "Tell the user once why pictures are missing, according to CODE."
+  (when (and code my-read-k-show-images
+             (not (equal code my-read-k--image-error)))
+    (setq my-read-k--image-error code)
+    (my-read-k--log "Picture unavailable: %s" code)
+    (message "my-read-k: %s"
+             (if (equal code "SCREEN_RECORDING_PERMISSION_REQUIRED")
+                 (concat "画像を表示するには、システム設定の「画面収録と"
+                         "システムオーディオ録音」でEmacsを許可して、"
+                         "Emacsを再起動してください。")
+               (format "Kindleの画像を取得できませんでした (%s)" code)))))
 
 (defun my-read-k--target-book-name (title url)
   "Return a stable Kindle book identifier from target TITLE and URL."
@@ -392,9 +511,9 @@ Use the source buffer's chunking settings so lookahead keys match playback."
           chunks)
       (dolist (page my-read-k--prefetch-queue)
         (when (< (length chunks) count)
-          (when-let* ((text (my-read-k--alist-get 'text page)))
+          (when (my-read-k--alist-get 'text page)
             (with-temp-buffer
-              (insert (my-read-k--one-sentence-per-line text))
+              (insert (my-read-k--page-text page t))
               (set-syntax-table source-syntax)
               (setq-local sentence-end-double-space nil)
               (setq-local kokoro-reader-backend backend)
@@ -512,11 +631,12 @@ When SPEAK is non-nil, continue the existing sentence-reading flow."
     (with-current-buffer my-read-k--buffer
       (let ((inhibit-read-only t))
         (erase-buffer)
-        (insert (my-read-k--one-sentence-per-line text))
+        (insert (my-read-k--page-text result))
         (unless (bolp) (insert "\n"))
         (my-read-k--position-for-direction direction)
         (setq buffer-read-only t)
         (set-buffer-modified-p nil)))
+    (my-read-k--report-image-error (my-read-k--alist-get 'imageError result))
     (when-let* ((center (and (frame-live-p my-read-k--frame)
                              (my/read-kindle-window my-read-k--frame)
                              (eq (window-buffer
@@ -809,6 +929,19 @@ When SPEAK is non-nil, continue the existing sentence-reading flow."
     (english-reading-mode-previous-sentence))
    (t (my-read-k--request-page 'prev nil))))
 
+(defun my-read-k--finish-linger (fingerprint)
+  "Leave the picture page identified by FINGERPRINT and keep reading."
+  (cond
+   ((not (english-reading-mode--continuous-live-p))
+    (english-reading-mode-stop-continuous t))
+   ((equal fingerprint my-read-k--last-fingerprint)
+    (my-read-k--request-page 'next 'continuous))
+   (t
+    ;; The page was turned by hand meanwhile: carry on from where it is now.
+    (with-selected-window
+        (plist-get english-reading-mode--continuous-state :window)
+      (english-reading-mode-speak-current-sentence)))))
+
 (defun my-read-k-continuous-next ()
   "Advance Kindle by one sentence and continue continuous speech."
   (pcase-let ((`(,_beg . ,end)
@@ -816,9 +949,16 @@ When SPEAK is non-nil, continue the existing sentence-reading flow."
                    (cons (point) (point)))))
     (goto-char end)
     (skip-chars-forward " \t\n\r")
-    (if (bounds-of-thing-at-point 'sentence)
-        (english-reading-mode-speak-current-sentence)
-      (my-read-k--request-page 'next 'continuous))))
+    (cond
+     ((bounds-of-thing-at-point 'sentence)
+      (english-reading-mode-speak-current-sentence))
+     ((and (> my-read-k-image-linger-seconds 0) (my-read-k--picture-page-p))
+      (let ((fingerprint my-read-k--last-fingerprint))
+        (setq english-reading-mode--continuous-timer
+              (english-reading-mode--session-timer
+               my-read-k-image-linger-seconds nil
+               (lambda () (my-read-k--finish-linger fingerprint))))))
+     (t (my-read-k--request-page 'next 'continuous)))))
 
 (defun my-read-k--move-line-or-page (move-function direction)
   "Call MOVE-FUNCTION, or request a page in DIRECTION at a buffer edge."

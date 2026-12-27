@@ -61,9 +61,11 @@ local, read-only metadata database."
         my-read-k--prefetch-busy-p nil
         my-read-k--sync-busy-p nil
         my-read-k--detected-language nil
+        my-read-k--image-error nil
         my-read-k--state 'attaching)
   (my-read-k--send
-   "attach" `((bookTitle . ,my-read-k2-book-name))
+   "attach" `((bookTitle . ,my-read-k2-book-name)
+              (pageImages . ,(if my-read-k-show-images t :json-false)))
    (lambda (response)
      (if (my-read-k--response-error response)
          (my-read-k--show-connection-status

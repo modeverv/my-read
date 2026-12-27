@@ -388,4 +388,109 @@
          (lambda () (interactive) 'reconnected)))
     (should (eq (call-interactively #'my-read-k-reconnect) 'reconnected))))
 
+(ert-deftest my-read-k-splits-only-standalone-picture-placeholders ()
+  (should (equal (my-read-k--split-at-images " 画像")
+                 '(image)))
+  (should (equal (my-read-k--split-at-images "長谷敏司  画像 角川ｅ文庫")
+                 '("長谷敏司" image "角川ｅ文庫")))
+  (should (equal (my-read-k--split-at-images "画像 画像処理の話。")
+                 '(image "画像処理の話。"))))
+
+(ert-deftest my-read-k-picture-replaces-placeholder-display-but-not-text ()
+  (my-read-k-test--isolated
+   (with-temp-buffer
+     (setq my-read-k--buffer (current-buffer))
+     (cl-letf (((symbol-function 'my-read-k--image-spec)
+                (lambda (image) (list 'image :id (alist-get 'data image))))
+               ((symbol-function 'my-read-k--refresh-followers) #'ignore))
+       (my-read-k--apply-page
+        '((text . "著者 画像 次の文。") (fingerprint . "f")
+          (images . (((data . "one")))))
+        'next nil))
+     (should (equal (buffer-substring-no-properties (point-min) (point-max))
+                    "著者\n\n画像\n\n次の文。\n"))
+     (goto-char (point-min))
+     (search-forward "画像")
+     (should (equal (get-text-property (match-beginning 0) 'display)
+                    '(image :id "one")))
+     ;; The picture is a sentence of its own, although nothing ends it with 。
+     (setq-local sentence-end-double-space nil)
+     (goto-char (match-beginning 0))
+     (let ((bounds (bounds-of-thing-at-point 'sentence)))
+       (should (equal (string-trim (buffer-substring-no-properties
+                                    (car bounds) (cdr bounds)))
+                      "画像"))))))
+
+(ert-deftest my-read-k-prefetch-text-matches-the-picture-page ()
+  (my-read-k-test--isolated
+   (let ((page '((text . "著者 画像 次の文。") (images . (((data . "x")))))))
+     (cl-letf (((symbol-function 'my-read-k--image-spec)
+                (lambda (_) '(image))))
+       (should (equal (substring-no-properties (my-read-k--page-text page))
+                      (my-read-k--page-text page t)))
+       (should-not (text-property-not-all
+                    0 (length (my-read-k--page-text page t))
+                    'display nil (my-read-k--page-text page t)))))))
+
+(ert-deftest my-read-k-page-without-pictures-keeps-previous-layout ()
+  (should (equal (my-read-k--page-text '((text . "画像 Text.")
+                                         (imageError . "IMAGE_CAPTURE_FAILED")))
+                 (my-read-k--one-sentence-per-line "画像 Text."))))
+
+(ert-deftest my-read-k-pictures-fit-the-window-and-section-rules-lie-flat ()
+  (my-read-k-test--isolated
+   (let (arguments)
+     (cl-letf (((symbol-function 'display-images-p) (lambda (&rest _) t))
+               ((symbol-function 'image-type-available-p) (lambda (_) t))
+               ((symbol-function 'window-body-width) (lambda (&rest _) 400))
+               ((symbol-function 'window-body-height) (lambda (&rest _) 500))
+               ((symbol-function 'create-image)
+                (lambda (&rest args) (setq arguments (cdddr args)) '(image))))
+       (my-read-k--image-spec
+        `((type . "png") (data . ,(base64-encode-string "x"))
+          (width . 30) (height . 35)))
+       (should (equal arguments '(:scale 1 :width 30 :height 35)))
+       (my-read-k--image-spec
+        `((type . "jpeg") (data . ,(base64-encode-string "x"))
+          (width . 450) (height . 900)))
+       (should (equal arguments '(:scale 1 :width 225 :height 450)))
+       (my-read-k--image-spec
+        `((type . "png") (data . ,(base64-encode-string "x"))
+          (width . 21) (height . 443)))
+       (should (equal arguments '(:scale 1 :width 18 :height 380 :rotation 90)))))))
+
+(ert-deftest my-read-k-continuous-reading-lingers-on-a-picture-page ()
+  (my-read-k-test--isolated
+   (with-temp-buffer
+     (insert "画像\n")
+     (goto-char (point-min))
+     (setq my-read-k--buffer (current-buffer)
+           my-read-k--last-fingerprint "cover"
+           my-read-k--current-result '((text . " 画像") (images . (((data . "x"))))))
+     (let ((english-reading-mode--continuous-timer nil)
+           (my-read-k-image-linger-seconds 4)
+           delay callback requested)
+       (cl-letf (((symbol-function 'english-reading-mode--session-timer)
+                  (lambda (seconds _repeat function)
+                    (setq delay seconds callback function)
+                    'timer))
+                 ((symbol-function 'english-reading-mode--continuous-live-p)
+                  (lambda () t))
+                 ((symbol-function 'my-read-k--request-page)
+                  (lambda (&rest request) (setq requested request))))
+         (my-read-k-continuous-next)
+         (should (equal delay 4))
+         (should-not requested)
+         (funcall callback)
+         (should (equal requested '(next continuous))))))))
+
+(ert-deftest my-read-k-missing-screen-permission-is-reported-once ()
+  (let ((my-read-k--image-error nil)
+        (count 0))
+    (cl-letf (((symbol-function 'my-read-k--log) #'ignore)
+              ((symbol-function 'message) (lambda (&rest _) (cl-incf count))))
+      (my-read-k--report-image-error "SCREEN_RECORDING_PERMISSION_REQUIRED")
+      (my-read-k--report-image-error "SCREEN_RECORDING_PERMISSION_REQUIRED")
+      (should (= count 1)))))
+
 (provide 'reader-kindle-tests)

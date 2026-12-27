@@ -19,11 +19,18 @@ struct KindlePage: Equatable, Sendable {
     let identifier: String
     let start: Int?
     let end: Int?
+    /// Set on picture-only pages, whose text is the same "画像" on every page.
+    var imageDigest: String? = nil
 
     var fingerprint: String {
         if let start, let end { return "kindle-position:\(start)-\(end)" }
-        let digest = SHA256.hash(data: Data((identifier + "\n" + text).utf8))
-        return digest.map { String(format: "%02x", $0) }.joined()
+        var source = identifier + "\n" + text
+        if let imageDigest { source += "\n" + imageDigest }
+        return Self.hex(SHA256.hash(data: Data(source.utf8)))
+    }
+
+    static func hex<D: Sequence>(_ digest: D) -> String where D.Element == UInt8 {
+        digest.map { String(format: "%02x", $0) }.joined()
     }
 
     static func positions(from identifier: String) -> (start: Int?, end: Int?) {
@@ -44,6 +51,7 @@ final class KindleAppClient {
 
     private(set) var application: NSRunningApplication?
     private var appElement: AXUIElement?
+    private var requestedScreenAccess = false
 
     func attach() throws -> [String: JSONValue] {
         guard let running = NSRunningApplication.runningApplications(
@@ -86,8 +94,62 @@ final class KindleAppClient {
             throw BridgeFailure(code: "NO_PAGE_TEXT", message: "The current Kindle page is empty.")
         }
         let positions = KindlePage.positions(from: identifier)
-        return KindlePage(text: text, identifier: identifier,
-                          start: positions.start, end: positions.end)
+        var page = KindlePage(text: text, identifier: identifier,
+                              start: positions.start, end: positions.end)
+        // Without this, consecutive picture pages look like an unmoved page.
+        // Without screen access the text alone identifies the page, as before.
+        if ImagePlaceholder.isImageOnly(text),
+           let geometry = geometry(of: pageElement),
+           let snapshot = try? PageSnapshot.capture(geometry) {
+            let pixels = snapshot.pixelBytes(of: snapshot.pictureRects(geometry, text: text))
+            page.imageDigest = KindlePage.hex(SHA256.hash(data: pixels))
+        }
+        return page
+    }
+
+    /// Cut the pictures of PAGE, which must be the displayed page.
+    func pageImages(_ page: KindlePage) throws -> [PageImage] {
+        guard let appElement,
+              let pageElement = findPageElement(in: appElement, depth: 0),
+              let geometry = geometry(of: pageElement)
+        else {
+            throw BridgeFailure(code: "IMAGE_CAPTURE_FAILED",
+                                message: "The page position is not available.")
+        }
+        if !CGPreflightScreenCaptureAccess() && !requestedScreenAccess {
+            // Lists Emacs in the system settings; macOS asks only once.
+            requestedScreenAccess = true
+            _ = CGRequestScreenCaptureAccess()
+        }
+        let snapshot = try PageSnapshot.stable(geometry)
+        return snapshot.pictureRects(geometry, text: page.text)
+            .compactMap(snapshot.picture)
+    }
+
+    private func geometry(of pageElement: AXUIElement) -> PageGeometry? {
+        guard let application,
+              let window = elementAttribute(kAXWindowAttribute, of: pageElement),
+              let windowFrame = frame(of: window),
+              let textArea = frame(of: pageElement)
+        else { return nil }
+        let chrome = elementsAttribute(kAXChildrenAttribute, of: window)
+            .filter {
+                let role = stringAttribute(kAXRoleAttribute, of: $0)
+                return role == kAXButtonRole || role == kAXStaticTextRole
+            }
+            .compactMap(frame(of:)) + buttonFrames(in: window, depth: 0)
+        return PageGeometry(processIdentifier: application.processIdentifier,
+                            window: windowFrame, textArea: textArea, chrome: chrome)
+    }
+
+    /// Kindle draws its page-turn and bookmark buttons over the page.
+    private func buttonFrames(in element: AXUIElement, depth: Int) -> [CGRect] {
+        guard depth <= 10 else { return [] }
+        return elementsAttribute(kAXChildrenAttribute, of: element).flatMap { child in
+            stringAttribute(kAXRoleAttribute, of: child) == kAXButtonRole
+                ? [frame(of: child)].compactMap { $0 }
+                : buttonFrames(in: child, depth: depth + 1)
+        }
     }
 
     func turn(_ direction: PageDirection, pollMilliseconds: Int,
@@ -159,6 +221,24 @@ final class KindleAppClient {
             }
         }
         return nil
+    }
+
+    private func elementAttribute(_ attribute: String, of element: AXUIElement) -> AXUIElement? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success,
+              let found = value, CFGetTypeID(found) == AXUIElementGetTypeID()
+        else { return nil }
+        return (found as! AXUIElement)
+    }
+
+    private func frame(of element: AXUIElement) -> CGRect? {
+        var value: CFTypeRef?
+        var rect = CGRect.zero
+        guard AXUIElementCopyAttributeValue(element, "AXFrame" as CFString, &value) == .success,
+              let found = value, CFGetTypeID(found) == AXValueGetTypeID(),
+              AXValueGetValue(found as! AXValue, .cgRect, &rect)
+        else { return nil }
+        return rect
     }
 
     private func stringAttribute(_ attribute: String, of element: AXUIElement) -> String? {

@@ -4,6 +4,7 @@ final class BridgeRuntime {
     private let client = KindleAppClient()
     private var attached = false
     private var targetTitle = "Kindle.app"
+    private var sendsPageImages = true
 
     func handle(_ request: BridgeRequest) -> BridgeResponse {
         do {
@@ -42,6 +43,7 @@ final class BridgeRuntime {
     }
 
     private func attach(params: [String: JSONValue]) throws -> [String: JSONValue] {
+        sendsPageImages = params["pageImages"] != .bool(false)
         var result = try client.attach()
         targetTitle = KindleBookTitle.resolve(
             override: params.string("bookTitle"),
@@ -59,6 +61,16 @@ final class BridgeRuntime {
         ]
         if let start = page.start { result["start"] = .number(Double(start)) }
         if let end = page.end { result["end"] = .number(Double(end)) }
+        // A missing picture must not stop reading: report why, keep the text.
+        if sendsPageImages && ImagePlaceholder.count(in: page.text) > 0 {
+            do {
+                result["images"] = .array(try client.pageImages(page).map(\.json))
+            } catch let failure as BridgeFailure {
+                result["imageError"] = .string(failure.code)
+            } catch {
+                result["imageError"] = .string("IMAGE_CAPTURE_FAILED")
+            }
+        }
         return result
     }
 
