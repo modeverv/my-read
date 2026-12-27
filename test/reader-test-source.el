@@ -1,5 +1,12 @@
 ;;; reader-test-source.el --- Test checkout sources, not local caches -*- lexical-binding: t; -*-
 
+;; Load the compressed-library handler before advising load/require.  Otherwise
+;; resolving a built-in .el.gz library can recursively load jka-compr.
+(let ((load-prefer-newer nil))
+  (require 'jka-compr))
+(setq native-comp-jit-compilation nil
+      native-comp-enable-subr-trampolines nil)
+
 (defconst reader-test--root
   (file-name-directory (directory-file-name
                         (file-name-directory (or load-file-name buffer-file-name)))))

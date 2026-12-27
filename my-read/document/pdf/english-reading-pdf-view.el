@@ -632,8 +632,7 @@ late finish notification for an older utterance from cancelling the new one."
             (window-vscroll window t)
             (with-current-buffer (window-buffer window)
               (and (eq major-mode 'pdf-view-mode)
-                   (fboundp 'pdf-view-current-page)
-                   (pdf-view-current-page window)))))))
+                   (image-mode-window-get 'page window)))))))
 
 (defun english-reading-mode--run-deferred-pdf-highlight (context)
   "Draw CONTEXT's PDF highlight if it is still the active utterance."
