@@ -1,4 +1,5 @@
 import CoreGraphics
+import CryptoKit
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -214,6 +215,52 @@ struct PageImage {
     }
 }
 
+/// macOS dithers colors anew for every capture, so an unchanged page differs by
+/// one level in many pixels.  Exact comparison would never find it unchanged.
+enum PagePixels {
+    static func look(alike first: [UInt8], _ second: [UInt8]) -> Bool {
+        guard first.count == second.count else { return false }
+        let allowed = first.count / 5000
+        var different = 0
+        return first.withUnsafeBufferPointer { a in
+            second.withUnsafeBufferPointer { b in
+                for index in 0..<a.count where abs(Int(a[index]) - Int(b[index])) > 8 {
+                    different += 1
+                    if different > allowed { return false }
+                }
+                return true
+            }
+        }
+    }
+}
+
+/// Gives the same name to every capture of the same pictures.
+struct PictureNames {
+    private var known: [(rects: [CGRect], pixels: [UInt8], name: String)] = []
+
+    /// PIXELS returns the pixels of the given rectangles in the new capture.
+    mutating func name(of rects: [CGRect], pixels: ([CGRect]) -> [UInt8]) -> String {
+        if let index = known.firstIndex(where: { entry in
+            entry.rects.count == rects.count
+                && zip(entry.rects, rects).allSatisfy { old, new in
+                    abs(old.minX - new.minX) <= 2 && abs(old.minY - new.minY) <= 2
+                        && abs(old.maxX - new.maxX) <= 2 && abs(old.maxY - new.maxY) <= 2
+                }
+                && PagePixels.look(alike: entry.pixels, pixels(entry.rects))
+        }) {
+            let entry = known.remove(at: index)
+            known.append(entry)
+            return entry.name
+        }
+        let data = pixels(rects)
+        let name = KindlePage.hex(SHA256.hash(data: data))
+        known.append((rects, data, name))
+        // Enough for the displayed page and the pages cached around it.
+        if known.count > 8 { known.removeFirst() }
+        return name
+    }
+}
+
 /// One rendered window and its downscaled copy used for analysis.
 struct PageSnapshot {
     let image: CGImage
@@ -282,7 +329,7 @@ struct PageSnapshot {
         for _ in 0..<3 {
             Thread.sleep(forTimeInterval: 0.12)
             let current = try capture(geometry)
-            if current.rgba == previous.rgba { return current }
+            if PagePixels.look(alike: current.rgba, previous.rgba) { return current }
             previous = current
         }
         return previous
@@ -357,8 +404,8 @@ struct PageSnapshot {
     }
 
     /// Raw analysis pixels of RECTS, identifying which pictures are displayed.
-    func pixelBytes(of rects: [CGRect]) -> Data {
-        var data = Data()
+    func pixelBytes(of rects: [CGRect]) -> [UInt8] {
+        var data: [UInt8] = []
         for rect in rects {
             let area = rect.integral.intersection(
                 CGRect(x: 0, y: 0, width: width, height: height))

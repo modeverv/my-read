@@ -84,6 +84,21 @@ struct PageImagesTests {
         #expect(PageRegions.withoutTitleBar(components([cover]), width: 400).count == 1)
     }
 
+    @Test func ditheringDoesNotRenameAPicture() {
+        let rects = [CGRect(x: 10, y: 10, width: 100, height: 100)]
+        let shifted = [CGRect(x: 10, y: 9, width: 100, height: 101)]
+        let page = [UInt8](repeating: 100, count: 40_000)
+        let dithered = page.enumerated().map { $0.offset % 3 == 0 ? $0.element + 1 : $0.element }
+        var other = page
+        for index in 0..<400 { other[index] = 200 }
+        var names = PictureNames()
+        let first = names.name(of: rects) { _ in page }
+        #expect(names.name(of: shifted) { _ in dithered } == first)
+        #expect(names.name(of: rects) { _ in other } != first)
+        #expect(names.name(of: rects) { _ in page } == first)
+        #expect(names.name(of: rects + rects) { _ in page + page } != first)
+    }
+
     @Test func pictureDigestSeparatesOtherwiseIdenticalPages() {
         var first = KindlePage(text: "画像", identifier: "", start: nil, end: nil)
         var second = first

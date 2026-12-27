@@ -52,6 +52,16 @@ final class KindleAppClient {
     private(set) var application: NSRunningApplication?
     private var appElement: AXUIElement?
     private var requestedScreenAccess = false
+    private var pictureNames = PictureNames()
+    /// The window last seen with a page; its element stays usable from any Space.
+    private var readerWindow: AXUIElement?
+    /// The page Kindle went back to without showing it; see `turnBackUnseen`.
+    private var unshownPage: KindlePage?
+    /// Names the displayed picture page while Kindle draws nothing.
+    private var unseenPicture: String?
+    /// The page after each page seen, by fingerprint.
+    private var followers: [String: KindlePage] = [:]
+    private var predecessors: [String: KindlePage] = [:]
 
     func attach() throws -> [String: JSONValue] {
         guard let running = NSRunningApplication.runningApplications(
@@ -68,6 +78,11 @@ final class KindleAppClient {
         }
         application = running
         appElement = AXUIElementCreateApplication(running.processIdentifier)
+        readerWindow = nil
+        unshownPage = nil
+        unseenPicture = nil
+        followers = [:]
+        predecessors = [:]
         _ = try capturePage()
         return [
             "targetId": .string(String(running.processIdentifier)),
@@ -77,10 +92,10 @@ final class KindleAppClient {
     }
 
     func capturePage() throws -> KindlePage {
-        guard let appElement else {
+        guard appElement != nil else {
             throw BridgeFailure(code: "TARGET_DISCONNECTED", message: "Attach to Kindle.app first.")
         }
-        guard let pageElement = findPageElement(in: appElement, depth: 0) else {
+        guard let pageElement = findPageElement() else {
             throw BridgeFailure(
                 code: "NO_PAGE_TEXT",
                 message: "No open Kindle page was found. Open a book and try again.")
@@ -93,25 +108,37 @@ final class KindleAppClient {
         guard !text.isEmpty else {
             throw BridgeFailure(code: "NO_PAGE_TEXT", message: "The current Kindle page is empty.")
         }
+        if let unshownPage {
+            if !isSettled() { return unshownPage }
+            self.unshownPage = nil
+        }
         let positions = KindlePage.positions(from: identifier)
         var page = KindlePage(text: text, identifier: identifier,
                               start: positions.start, end: positions.end)
         // Without this, consecutive picture pages look like an unmoved page.
         // Without screen access the text alone identifies the page, as before.
-        if ImagePlaceholder.isImageOnly(text), (try? closeToolbar()) != nil,
+        if ImagePlaceholder.isImageOnly(text), !isOnVisibleSpace() {
+            if unseenPicture == nil { unseenPicture = pageLocation(pageElement) }
+            page.imageDigest = unseenPicture
+        } else if ImagePlaceholder.isImageOnly(text), (try? closeToolbar()) != nil,
            let geometry = geometry(of: pageElement),
            let snapshot = try? PageSnapshot.capture(geometry) {
-            let pixels = snapshot.pixelBytes(of: snapshot.pictureRects(geometry, text: text))
-            page.imageDigest = KindlePage.hex(SHA256.hash(data: pixels))
+            page.imageDigest = pictureNames.name(
+                of: snapshot.pictureRects(geometry, text: text),
+                pixels: snapshot.pixelBytes)
         }
         return page
     }
 
     /// Cut the pictures of PAGE, which must be the displayed page.
     func pageImages(_ page: KindlePage) throws -> [PageImage] {
+        guard isOnVisibleSpace() else {
+            // Kindle draws nothing there: the window still shows an older page.
+            throw BridgeFailure(code: "KINDLE_NOT_VISIBLE",
+                                message: "Kindle.app does not draw pictures on a hidden Space.")
+        }
         try closeToolbar()
-        guard let appElement,
-              let pageElement = findPageElement(in: appElement, depth: 0),
+        guard let pageElement = findPageElement(),
               let geometry = geometry(of: pageElement)
         else {
             throw BridgeFailure(code: "IMAGE_CAPTURE_FAILED",
@@ -184,8 +211,7 @@ final class KindleAppClient {
     /// Close the toolbars which a click or tap on the page opens.  Until they
     /// close, Kindle ignores page keys or applies them late.
     private func closeToolbar() throws {
-        guard let application, let appElement,
-              let window = elementAttribute(kAXMainWindowAttribute, of: appElement),
+        guard let application, let window = readerWindow,
               contains(Self.toolbarIdentifiers, in: window)
         else { return }
         try post(53, to: application)  // Escape
@@ -199,6 +225,7 @@ final class KindleAppClient {
     }
 
     private func post(_ keyCode: CGKeyCode, to application: NSRunningApplication) throws {
+        if keyCode != 53 { unseenPicture = nil }
         guard let source = CGEventSource(stateID: .hidSystemState),
               let down = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true),
               let up = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false)
@@ -215,35 +242,181 @@ final class KindleAppClient {
         guard let application else {
             throw BridgeFailure(code: "TARGET_DISCONNECTED", message: "Attach to Kindle.app first.")
         }
+        _ = try capturePage()  // finds the window which the keys are for
+        makeWindowMain()
         try closeToolbar()
         let before = try capturePage()
+        if direction == .previous && !isOnVisibleSpace() {
+            return try turnBackUnseen(from: before, application: application,
+                                      timeout: Double(timeoutMilliseconds) / 1000)
+        }
+        if direction == .next && !isOnVisibleSpace() {
+            return try turnForwardUnseen(from: before, application: application,
+                                         timeout: Double(timeoutMilliseconds) / 1000)
+        }
         try post(direction.keyCode, to: application)
 
         let poll = max(pollMilliseconds, 25)
         let timeout = max(timeoutMilliseconds, poll)
         let requiredStableSamples = max(stableSamples, 1)
-        var elapsed = 0
+        // Reading a picture page takes far longer than one poll.
+        let deadline = Date().addingTimeInterval(Double(timeout) / 1000)
         var lastChangedPage: KindlePage?
         var stableCount = 0
-        while elapsed <= timeout {
+        while Date() < deadline || stableCount > 0 {
             Thread.sleep(forTimeInterval: Double(poll) / 1000.0)
-            elapsed += poll
             guard let page = try? capturePage(), page.fingerprint != before.fingerprint else {
+                stableCount = 0
+                lastChangedPage = nil
                 continue
             }
             if page.fingerprint == lastChangedPage?.fingerprint {
                 stableCount += 1
             } else {
                 lastChangedPage = page
-                stableCount = 1
+                stableCount = Date() < deadline ? 1 : 0
             }
             if stableCount >= requiredStableSamples {
+                if direction == .next { remember(page, after: before) }
                 return page
             }
         }
         throw BridgeFailure(
             code: "PAGE_DID_NOT_CHANGE",
             message: "Kindle.app did not change pages after the page-key event.")
+    }
+
+    /// False while Kindle's Space is not shown, for instance beside a full-screen
+    /// Emacs.  Being covered by other windows does not count.
+    private func isOnVisibleSpace() -> Bool {
+        guard let appElement, let window = readerWindow else { return true }
+        return elementsAttribute(kAXWindowsAttribute, of: appElement)
+            .contains { CFEqual($0, window) }
+    }
+
+    /// Kindle drops keys while its window is not its main one, for instance after
+    /// being hidden.  This neither activates Kindle nor changes the focus.
+    private func makeWindowMain() {
+        guard let window = readerWindow else { return }
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(window, kAXMainAttribute as CFString, &value) == .success,
+              value as? Bool == false
+        else { return }
+        AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
+        Thread.sleep(forTimeInterval: 0.2)
+    }
+
+    /// The application lists only the windows of the visible Space, so Kindle
+    /// seems to have none while Emacs is full screen.  Its main window, and any
+    /// window found before, can be reached from everywhere.
+    private func findPageElement() -> AXUIElement? {
+        guard let appElement else { return nil }
+        let windows = [
+            elementAttribute(kAXMainWindowAttribute, of: appElement),
+            elementAttribute(kAXFocusedWindowAttribute, of: appElement),
+            readerWindow
+        ].compactMap { $0 } + elementsAttribute(kAXWindowsAttribute, of: appElement)
+        for window in windows {
+            if let page = findPageElement(in: window, depth: 1) {
+                readerWindow = window
+                return page
+            }
+        }
+        return nil
+    }
+
+    private func isSettled() -> Bool {
+        guard let window = readerWindow else { return true }
+        return contains(Self.fullPageIdentifiers, in: window)
+    }
+
+    private func remember(_ page: KindlePage, after previous: KindlePage) {
+        if followers.count > 200 {
+            followers = [:]
+            predecessors = [:]
+        }
+        followers[previous.fingerprint] = page
+        predecessors[page.fingerprint] = previous
+    }
+
+    /// Picture pages expose the same text and are not drawn on a hidden Space.
+    /// Kindle's toolbar still tells their page number.
+    private func pageLocation(_ pageElement: AXUIElement) -> String? {
+        guard let window = readerWindow else { return nil }
+        makeWindowMain()
+        if element("PageLocationText", in: window) == nil {
+            AXUIElementPerformAction(pageElement, kAXPressAction as CFString)
+            _ = wait(seconds: 1.5) { element("PageLocationText", in: window) != nil }
+        }
+        let label = element("PageLocationText", in: window).flatMap {
+            stringAttribute(kAXValueAttribute, of: $0)
+                ?? stringAttribute(kAXDescriptionAttribute, of: $0)
+        }
+        try? closeToolbar()
+        return label.map { "location:" + $0 }
+    }
+
+    private func element(_ identifier: String, in element: AXUIElement,
+                         depth: Int = 0) -> AXUIElement? {
+        guard depth <= 10 else { return nil }
+        if stringAttribute(kAXIdentifierAttribute, of: element) == identifier { return element }
+        for child in elementsAttribute(kAXChildrenAttribute, of: element) {
+            if let found = self.element(identifier, in: child, depth: depth + 1) { return found }
+        }
+        return nil
+    }
+
+    private func turnForwardUnseen(from before: KindlePage, application: NSRunningApplication,
+                                   timeout: TimeInterval) throws -> KindlePage {
+        try post(PageDirection.next.keyCode, to: application)
+        Thread.sleep(forTimeInterval: 0.15)
+        _ = wait(seconds: min(timeout, 1.5), until: isSettled)
+        var page = try capturePage()
+        // A picture page was told apart by its number already: no use waiting.
+        if page.fingerprint == before.fingerprint && page.imageDigest == nil {
+            _ = wait(seconds: min(timeout, 1.5)) {
+                page = (try? capturePage()) ?? page
+                return page.fingerprint != before.fingerprint
+            }
+        }
+        guard page.fingerprint != before.fingerprint else {
+            throw BridgeFailure(
+                code: "PAGE_DID_NOT_CHANGE",
+                message: "Kindle.app did not change pages after the page-key event.")
+        }
+        remember(page, after: before)
+        return page
+    }
+
+    /// Go back one page while Kindle's Space is not shown.  Kindle then moves at
+    /// once but never finishes the animation, and keeps exposing the old page.
+    /// Going forward does finish: so go back twice and forward once.
+    private func turnBackUnseen(from before: KindlePage, application: NSRunningApplication,
+                                timeout: TimeInterval) throws -> KindlePage {
+        for direction in [PageDirection.previous, .previous, .next] {
+            try post(direction.keyCode, to: application)
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+        _ = wait(seconds: min(timeout, 1.5), until: isSettled)
+        Thread.sleep(forTimeInterval: 0.1)
+        let page = try capturePage()
+        let atFirstPage = page.fingerprint == followers[before.fingerprint]?.fingerprint
+        if page.fingerprint != before.fingerprint && !atFirstPage { return page }
+
+        // The book starts here, so one of the steps back had no effect.  Going
+        // back once more is right, but leaves the first page unshown.
+        guard let first = atFirstPage ? before : predecessors[before.fingerprint] else {
+            throw BridgeFailure(code: "PAGE_DID_NOT_CHANGE",
+                                message: "Kindle.app did not show the previous page.")
+        }
+        try post(PageDirection.previous.keyCode, to: application)
+        _ = wait(seconds: 0.5) { !isSettled() }
+        unshownPage = first
+        if atFirstPage {
+            throw BridgeFailure(code: "PAGE_DID_NOT_CHANGE",
+                                message: "Kindle.app is on the first page.")
+        }
+        return first
     }
 
     private func findPageElement(in element: AXUIElement, depth: Int,

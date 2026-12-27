@@ -296,11 +296,15 @@ display properties, for callers which only need the text."
     (setq my-read-k--image-error code)
     (my-read-k--log "Picture unavailable: %s" code)
     (message "my-read-k: %s"
-             (if (equal code "SCREEN_RECORDING_PERMISSION_REQUIRED")
-                 (concat "画像を表示するには、システム設定の「画面収録と"
-                         "システムオーディオ録音」でEmacsを許可して、"
-                         "Emacsを再起動してください。")
-               (format "Kindleの画像を取得できませんでした (%s)" code)))))
+             (pcase code
+               ("SCREEN_RECORDING_PERMISSION_REQUIRED"
+                (concat "画像を表示するには、システム設定の「画面収録と"
+                        "システムオーディオ録音」でEmacsを許可して、"
+                        "Emacsを再起動してください。"))
+               ("KINDLE_NOT_VISIBLE"
+                (concat "Kindle.appが裏のスペースにある間は、画像だけ取り込めません"
+                        "（文章の読み上げとページ送りは続けられます）。"))
+               (_ (format "Kindleの画像を取得できませんでした (%s)" code))))))
 
 (defun my-read-k--target-book-name (title url)
   "Return a stable Kindle book identifier from target TITLE and URL."

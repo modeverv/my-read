@@ -661,4 +661,15 @@ to end the current utterance and `elapse' to run the pending session timers."
       (my-read-k--report-image-error "SCREEN_RECORDING_PERMISSION_REQUIRED")
       (should (= count 1)))))
 
+(ert-deftest my-read-k-hidden-kindle-loses-only-its-pictures ()
+  (let ((my-read-k--image-error nil) shown)
+    (cl-letf (((symbol-function 'my-read-k--log) #'ignore)
+              ((symbol-function 'message)
+               (lambda (format &rest args)
+                 (push (apply #'format-message format args) shown))))
+      (my-read-k--report-image-error "KINDLE_NOT_VISIBLE")
+      (my-read-k--report-image-error "KINDLE_NOT_VISIBLE"))
+    (should (= (length shown) 1))
+    (should (string-match-p "画像だけ" (car shown)))))
+
 (provide 'reader-kindle-tests)
