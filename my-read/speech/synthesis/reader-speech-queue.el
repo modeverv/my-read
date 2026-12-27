@@ -91,6 +91,23 @@ as playable seconds beyond a missing predecessor. Current playback is excluded."
   (when (memq entry kokoro-reader--macos-prefetch-queue)
     (reader-speech-queue--put entry :announced t)))
 
+(defun reader-speech-queue-hold-after (entry)
+  "Keep the player from starting anything after ENTRY.
+Everything queued behind it is retained until `kokoro-reader-macos-play'.
+The player is told beforehand: output latency can exceed a short utterance, so
+reacting to its start or end would let the next one slip through."
+  (when (and entry (not (plist-get entry :hold-after)))
+    (reader-speech-queue--put entry :hold-after t)
+    (process-send-string
+     (kokoro-reader--ensure-macos-bridge)
+     (format "{\"command\":\"holdAfter\",\"id\":%d}\n" (plist-get entry :id)))))
+
+(defun reader-speech-queue-hold-after-announced ()
+  "Apply `reader-speech-queue-hold-after' to the utterance being read."
+  (reader-speech-queue-hold-after
+   (seq-find (lambda (entry) (plist-get entry :announced))
+             (reverse kokoro-reader--macos-prefetch-queue))))
+
 (defun reader-speech-queue-live-p (entry)
   "Return non-nil only while this exact ENTRY is still owned by the queue."
   (and (not (plist-get entry :cancelled))

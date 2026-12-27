@@ -312,6 +312,25 @@ originating from the displayed PDF buffer."
   (english-reading-mode--continuous-speech-buffer-owned-p
    (plist-get context :buffer)))
 
+(defun english-reading-mode--continuous-hold-after (context)
+  "Pause continuous reading once CONTEXT, which is being spoken, has ended.
+The chunks queued behind it are kept.  The source's continuation then runs at
+the end of CONTEXT instead of at the start of the next chunk, and has to call
+`english-reading-mode--continuous-release'."
+  (when english-reading-mode--continuous-state
+    (setq english-reading-mode--continuous-state
+          (plist-put english-reading-mode--continuous-state :held context))
+    (reader-speech-queue-hold-after-announced)))
+
+(defun english-reading-mode--continuous-release ()
+  "End a pause and return non-nil when a prepared chunk will now be spoken.
+Its start continues the source; otherwise the caller has to."
+  (setq english-reading-mode--continuous-state
+        (plist-put english-reading-mode--continuous-state :held nil))
+  (when (kokoro-reader-macos-has-pending-p)
+    (kokoro-reader-macos-play)
+    t))
+
 (defun english-reading-mode--continuous-speech-finished (context)
   "Continue immediately after the speech chunk represented by CONTEXT."
   (when (and english-reading-mode--continuous-state
@@ -332,7 +351,10 @@ originating from the displayed PDF buffer."
      ;; AVSpeechSynthesizer owns the handoff when another utterance is already
      ;; queued.  Its didStart callback advances the text/PDF context exactly
      ;; when that queued voice begins.
-     ((and (fboundp 'kokoro-reader-macos-has-pending-p)
+     ;; A held player will not start it, so the source continues from here.
+     ((and (not (eq context
+                    (plist-get english-reading-mode--continuous-state :held)))
+           (fboundp 'kokoro-reader-macos-has-pending-p)
            (kokoro-reader-macos-has-pending-p))
       nil)
      (english-reading-mode--exact-player-finish-p

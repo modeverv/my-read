@@ -73,6 +73,19 @@ class NativePlaybackTests(unittest.TestCase):
                 playback = [event for event in resumed if event[0] in ("started", "finished")]
                 self.assertEqual(playback, [("started", 3), ("finished", 3),
                                             ("started", 4), ("finished", 4)])
+                # A hold during playback lets that utterance end and retains the
+                # next one, although it is already scheduled on the player.
+                for identifier in (5, 6):
+                    send("reserve", id=identifier)
+                send("holdAfter", id=5)
+                for identifier in (5, 6):
+                    send("loadFile", id=identifier, path=audio)
+                self.assertNotIn(("started", 6), until("finished", 5))
+                with self.assertRaises(queue.Empty):
+                    while events.get(timeout=.4)["event"] not in ("started", "finished"):
+                        pass
+                send("play")
+                self.assertIn(("started", 6), until("finished", 6))
             finally:
                 process.terminate()
                 process.wait(timeout=5)

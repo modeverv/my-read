@@ -19,6 +19,7 @@ class Utterance:
     started: bool = False
     volume: float = 1.0
     end_time: float = 0.0
+    hold_after: bool = False
 
 
 class PlaybackQueue:
@@ -101,6 +102,18 @@ class PlaybackQueue:
             self.held = False
             self.warmup = max(1, min(32, int(warmup)))
 
+    def hold_after(self, id):
+        """Hold once ID has been rendered; too late is not an error."""
+        with self.lock:
+            for entry in self.entries:
+                if entry.id == id:
+                    entry.hold_after = True
+
+    def finish(self, stamp):
+        entry = self.entries.popleft()
+        self.events.append((stamp, "finished", entry.id))
+        self.held = self.held or entry.hold_after
+
     def ready(self, entry):
         return entry.buffered > 0 and (entry.complete or entry.buffered >= self.prebuffer)
 
@@ -113,9 +126,7 @@ class PlaybackQueue:
         output = bytearray(frames * 2)
         offset = 0
         with self.lock:
-            if self.held:
-                return output
-            if self.warmup > 1:
+            if not self.held and self.warmup > 1:
                 initial = list(self.entries)[:self.warmup]
                 if not initial or not all(self.ready(e) for e in initial):
                     return output
@@ -123,15 +134,16 @@ class PlaybackQueue:
             while self.entries and offset < len(output):
                 entry = self.entries[0]
                 if not entry.started:
-                    if not self.ready(entry):
+                    # A hold keeps the next utterance back; it never cuts into
+                    # the one being spoken.
+                    if self.held or not self.ready(entry):
                         break
                     entry.started = True
                     self.events.append((dac_time + offset / (RATE * 2), "started", entry.id))
                 if not entry.chunks:
                     if not entry.complete:
                         break
-                    self.events.append((entry.end_time, "finished", entry.id))
-                    self.entries.popleft()
+                    self.finish(entry.end_time)
                     continue
                 chunk = entry.chunks[0]
                 count = min(len(chunk), len(output) - offset)
@@ -145,8 +157,7 @@ class PlaybackQueue:
                 else:
                     entry.chunks[0] = chunk[count:]
                 if not entry.chunks and entry.complete:
-                    self.events.append((dac_time + offset / (RATE * 2), "finished", entry.id))
-                    self.entries.popleft()
+                    self.finish(dac_time + offset / (RATE * 2))
         return output
 
     def due_events(self, now):

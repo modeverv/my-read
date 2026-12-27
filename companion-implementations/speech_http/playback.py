@@ -108,6 +108,8 @@ class PlaybackService:
                         await ws.send_json(dict(event="stopped"))
                     elif command == "hold":
                         queue.held = True
+                    elif command == "holdAfter":
+                        queue.hold_after(data["id"])
                     elif command == "play":
                         queue.play(data.get("warmup", 1))
                     elif command == "discard":

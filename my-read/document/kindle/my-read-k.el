@@ -90,6 +90,8 @@ Zero turns the page as soon as the placeholder has been spoken."
 (defvar my-read-k--frame nil)
 (defvar my-read-k--buffer nil)
 (defvar my-read-k--last-fingerprint nil)
+(defvar my-read-k--lingered-p nil
+  "Non-nil when the displayed picture page has been shown long enough.")
 (defvar my-read-k--current-result nil)
 (defvar my-read-k--page-number 1
   "Fallback one-based Kindle page counter when Accessibility has no location.")
@@ -278,13 +280,14 @@ display properties, for callers which only need the text."
             (push (next-picture) blocks))
           (string-join (nreverse blocks) "\n\n"))))))
 
-(defun my-read-k--picture-page-p ()
-  "Return non-nil when the displayed page holds nothing but pictures."
-  (and my-read-k-show-images
-       (my-read-k--alist-get 'images my-read-k--current-result)
-       (cl-every (lambda (part) (eq part 'image))
-                 (my-read-k--split-at-images
-                  (my-read-k--alist-get 'text my-read-k--current-result)))))
+(defun my-read-k--picture-page-p (&optional page)
+  "Return non-nil when PAGE, by default the displayed one, is only pictures."
+  (let ((page (or page my-read-k--current-result)))
+    (and my-read-k-show-images
+         (my-read-k--alist-get 'images page)
+         (cl-every (lambda (part) (eq part 'image))
+                   (my-read-k--split-at-images
+                    (my-read-k--alist-get 'text page))))))
 
 (defun my-read-k--report-image-error (code)
   "Tell the user once why pictures are missing, according to CODE."
@@ -521,24 +524,27 @@ Use the source buffer's chunking settings so lookahead keys match playback."
                           sentence-count)
               (let ((english-reading-mode--continuous-state
                      (list :buffer (current-buffer))))
-                (setq chunks
-                      (append
-                       chunks
-                       (english-reading-mode--speech-texts-after-position
-                        (current-buffer) (point-min)
-                        (- count (length chunks))))))))))
+                (let* ((room (- count (length chunks)))
+                       (texts (english-reading-mode--speech-texts-after-position
+                               (current-buffer) (point-min) (1+ room))))
+                  ;; Reading pauses after the last chunk of a picture page.
+                  (when (and texts (<= (length texts) room)
+                             (> my-read-k-image-linger-seconds 0)
+                             (my-read-k--picture-page-p page))
+                    (setq texts (append (butlast texts)
+                                        (list (propertize (car (last texts))
+                                                          'reader-hold-after t)))))
+                  (setq chunks (append chunks (seq-take texts room)))))))))
       chunks)))
 
 (defun my-read-k--refresh-continuous-speech-prefetch ()
   "Refresh macOS speech lookahead after the Kindle page cache changes."
-  (when (and english-reading-mode--continuous-state
-             english-reading-mode--active-speech
-             (eq (plist-get english-reading-mode--continuous-state :buffer)
-                 my-read-k--buffer)
-             (eq (plist-get english-reading-mode--active-speech :buffer)
-                 my-read-k--buffer))
-    (english-reading-mode--prefetch-next-macos-sentence
-     english-reading-mode--active-speech)))
+  (when-let* ((context (and english-reading-mode--continuous-state
+                            (english-reading-mode--prefetch-context))))
+    (when (and (eq (plist-get english-reading-mode--continuous-state :buffer)
+                   my-read-k--buffer)
+               (eq (plist-get context :buffer) my-read-k--buffer))
+      (english-reading-mode--prefetch-next-macos-sentence context))))
 
 (defun my-read-k--history-valid-p ()
   "Return non-nil when the cached previous page belongs to the displayed page."
@@ -929,13 +935,35 @@ When SPEAK is non-nil, continue the existing sentence-reading flow."
     (english-reading-mode-previous-sentence))
    (t (my-read-k--request-page 'prev nil))))
 
+(defun my-read-k--hold-on-picture-page (context)
+  "Keep the next page's speech waiting when CONTEXT ends a picture page.
+Otherwise the player would read that page while the picture is still shown,
+and the prepared audio would no longer match when the page is turned."
+  (when (and english-reading-mode--continuous-state
+             (> my-read-k-image-linger-seconds 0)
+             (eq (plist-get context :buffer) my-read-k--buffer)
+             (my-read-k--picture-page-p)
+             (with-current-buffer my-read-k--buffer
+               (save-excursion
+                 (goto-char (plist-get context :end))
+                 (skip-chars-forward " \t\n\r")
+                 (eobp))))
+    (setq my-read-k--lingered-p nil)
+    (english-reading-mode--continuous-hold-after context)))
+
+(add-hook 'english-reading-mode-speech-start-hook
+          #'my-read-k--hold-on-picture-page)
+
 (defun my-read-k--finish-linger (fingerprint)
   "Leave the picture page identified by FINGERPRINT and keep reading."
   (cond
    ((not (english-reading-mode--continuous-live-p))
     (english-reading-mode-stop-continuous t))
    ((equal fingerprint my-read-k--last-fingerprint)
-    (my-read-k--request-page 'next 'continuous))
+    ;; Prepared speech turns the page when it starts, as between any pages.
+    (if (english-reading-mode--continuous-release)
+        (setq my-read-k--lingered-p t)
+      (my-read-k--request-page 'next 'continuous)))
    (t
     ;; The page was turned by hand meanwhile: carry on from where it is now.
     (with-selected-window
@@ -952,13 +980,19 @@ When SPEAK is non-nil, continue the existing sentence-reading flow."
     (cond
      ((bounds-of-thing-at-point 'sentence)
       (english-reading-mode-speak-current-sentence))
-     ((and (> my-read-k-image-linger-seconds 0) (my-read-k--picture-page-p))
+     ((and (> my-read-k-image-linger-seconds 0)
+           (not my-read-k--lingered-p)
+           (my-read-k--picture-page-p))
+      (when (timerp english-reading-mode--continuous-timer)
+        (cancel-timer english-reading-mode--continuous-timer))
       (let ((fingerprint my-read-k--last-fingerprint))
         (setq english-reading-mode--continuous-timer
               (english-reading-mode--session-timer
                my-read-k-image-linger-seconds nil
                (lambda () (my-read-k--finish-linger fingerprint))))))
-     (t (my-read-k--request-page 'next 'continuous)))))
+     (t
+      (setq my-read-k--lingered-p nil)
+      (my-read-k--request-page 'next 'continuous)))))
 
 (defun my-read-k--move-line-or-page (move-function direction)
   "Call MOVE-FUNCTION, or request a page in DIRECTION at a buffer edge."

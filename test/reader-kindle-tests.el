@@ -484,6 +484,174 @@
          (funcall callback)
          (should (equal requested '(next continuous))))))))
 
+(defmacro my-read-k-test--with-player (pages &rest body)
+  "Read PAGES continuously through a fake player, then run BODY.
+The player starts the next utterance as soon as one finishes, like the real
+ones.  BODY can use `log' (started and enqueued texts, commands), `finish'
+to end the current utterance and `elapse' to run the pending session timers."
+  (declare (indent 1))
+  `(my-read-k-test--isolated
+    (let* ((pages ,pages) (player nil) (playing nil) (held nil) (hold-ids nil)
+           (log nil) (timers nil)
+           (kokoro-reader-backend 'kokoro)
+           (kokoro-reader-macos-queued-start-hook
+            '(english-reading-mode--macos-queued-start))
+           (kokoro-reader-player-finish-hook
+            '(english-reading-mode--player-finished))
+           (kokoro-reader--macos-prefetch-queue nil)
+           (kokoro-reader--macos-current-entry nil)
+           (kokoro-reader--overlay nil)
+           (reader-speech-queue-event-functions nil)
+           (reader-speech-queue-transport
+            (list :prepare (lambda (text)
+                             (list :backend 'kokoro :command "enqueue" :text text))))
+           (english-reading-mode--continuous-timer nil)
+           (english-reading-mode--active-speech nil)
+           (my-read-k--lingered-p nil)
+           (english-reading-mode-speech-start-hook
+            '(my-read-k--hold-on-picture-page
+              english-reading-mode--prefetch-next-macos-sentence))
+           (english-reading-mode-speech-highlight-hook nil)
+           (english-reading-mode-speech-prepare-hook nil)
+           (english-reading-mode-speech-finish-hook
+            '(english-reading-mode--continuous-speech-finished))
+           (english-reading-mode--speech-watch-timer nil)
+           (my-read-k-show-images t)
+           (my-read-k-image-linger-seconds 4)
+           (buffer (generate-new-buffer " *kindle-player*"))
+           (english-reading-mode--continuous-state
+            (list :buffer buffer :window (selected-window)
+                  :frame (selected-frame))))
+      (cl-labels
+          ((start ()
+             (when (and player (not playing) (not held))
+               (setq playing (pop player))
+               (push (cons 'started (cdr playing)) log)
+               (reader-speech-queue-notify
+                (list :event "started" :id (car playing)))))
+           (finish ()
+             (should playing)
+             (let ((id (car playing)))
+               (setq playing nil)
+               (when (memq id hold-ids) (setq held t))
+               (reader-speech-queue-notify (list :event "finished" :id id))
+               (start)))
+           (elapse ()
+             (let ((due (nreverse timers)))
+               (setq timers nil)
+               (mapc #'funcall due)
+               (start)))
+           (receive (_process line)
+             (let ((command (json-parse-string line :object-type 'alist)))
+               (pcase (alist-get 'command command)
+                 ("enqueue"
+                  (push (cons 'enqueued (alist-get 'text command)) log)
+                  (setq player
+                        (append player (list (cons (alist-get 'id command)
+                                                   (alist-get 'text command))))))
+                 ("holdAfter" (push (alist-get 'id command) hold-ids))
+                 ("play" (push 'play log) (setq held nil))
+                 ("stop" (push 'stop log)
+                  (setq player nil playing nil held nil))))))
+        (ignore #'finish #'elapse)
+        (unwind-protect
+            (cl-letf (((symbol-function 'process-send-string) #'receive)
+                      ((symbol-function 'process-live-p) (lambda (p) (eq p 'player)))
+                      ((symbol-function 'kokoro-reader--ensure-macos-bridge)
+                       (lambda () 'player))
+                      (kokoro-reader--macos-bridge-process 'player)
+                      ((symbol-function 'english-reading-mode--session-timer)
+                       (lambda (_seconds _repeat function)
+                         (push function timers) 'timer))
+                      ((symbol-function 'english-reading-mode--start-watch) #'ignore)
+                      ((symbol-function 'my-read-k--configure-buffer-language) #'ignore)
+                      ((symbol-function 'my-read-k--refresh-followers) #'ignore)
+                      ((symbol-function 'my-read-k--send) #'ignore))
+              (set-window-buffer (selected-window) buffer)
+              (set-buffer buffer)
+              (setq-local kokoro-reader-backend 'kokoro
+                          sentence-end-double-space nil
+                          english-reading-mode t
+                          english-reading-mode-continuous-next-function
+                          #'my-read-k-continuous-next
+                          english-reading-mode-continuous-prefetch-text-function
+                          #'my-read-k--continuous-prefetch-page-texts)
+              (setq my-read-k--buffer buffer
+                    my-read-k--prefetch-queue (cdr pages)
+                    my-read-k--prefetch-source-fingerprint
+                    (alist-get 'fingerprint (car pages)))
+              (my-read-k--apply-page (car pages) 'next nil)
+              (english-reading-mode-speak-current-sentence)
+              (start)
+              ,@body)
+          (kill-buffer buffer))))))
+
+(defun my-read-k-test--page (text)
+  "Return a page of TEXT, with a picture for each placeholder in it."
+  `((text . ,text) (fingerprint . ,text)
+    ,@(when (string-match-p "画像" text) '((images . (((data . "x"))))))))
+
+(ert-deftest my-read-k-picture-page-keeps-prefetched-speech ()
+  (my-read-k-test--with-player
+      (mapcar #'my-read-k-test--page
+              '("Before." "画像" "After one. After two. After three."))
+    ;; Forget the initial stop; from here on nothing may be thrown away.
+    (setq log (remq 'stop log))
+    (finish)
+    (should (equal (string-trim (buffer-string)) "画像"))
+    (finish)
+    ;; The picture stays, in silence, until the pause is over.
+    (should-not playing)
+    (should (equal (string-trim (buffer-string)) "画像"))
+    (elapse)
+    (should (equal (cdr playing) "After one."))
+    (should (string-prefix-p "After one." (buffer-string)))
+    (finish)
+    (finish)
+    (should (equal (cdr playing) "After three."))
+    (should-not (memq 'stop log))
+    (should (= 5 (cl-count 'enqueued log :key #'car-safe)))
+    (should (= 5 (cl-count 'started log :key #'car-safe)))))
+
+(ert-deftest my-read-k-consecutive-picture-pages-keep-prefetched-speech ()
+  (my-read-k-test--with-player
+      (mapcar #'my-read-k-test--page '("Before." "画像" " 画像" "After."))
+    (setq log (remq 'stop log))
+    (finish)
+    (dotimes (_ 2)
+      (should (equal (cdr playing) "画像"))
+      (finish)
+      (should-not playing)
+      (elapse))
+    (should (equal (cdr playing) "After."))
+    (should (string-prefix-p "After." (buffer-string)))
+    (should-not (memq 'stop log))))
+
+(ert-deftest my-read-k-reading-can-start-on-a-picture-page ()
+  (my-read-k-test--with-player
+      (mapcar #'my-read-k-test--page '("画像" "After."))
+    (setq log (remq 'stop log))
+    (should (equal (cdr playing) "画像"))
+    (finish)
+    (should-not playing)
+    (elapse)
+    (should (equal (cdr playing) "After."))
+    (should-not (memq 'stop log))))
+
+(ert-deftest my-read-k-speech-is-prepared-while-a-picture-lingers ()
+  (my-read-k-test--with-player (list (my-read-k-test--page "画像"))
+    (finish)
+    (setq log nil)
+    (setq my-read-k--prefetch-queue (list (my-read-k-test--page "After."))
+          my-read-k--prefetch-source-fingerprint my-read-k--last-fingerprint)
+    (my-read-k--refresh-continuous-speech-prefetch)
+    (should (equal log '((enqueued . "After."))))
+    (start)
+    (should-not playing)
+    (elapse)
+    (should (equal (cdr playing) "After."))
+    (should-not (memq 'stop log))))
+
 (ert-deftest my-read-k-missing-screen-permission-is-reported-once ()
   (let ((my-read-k--image-error nil)
         (count 0))

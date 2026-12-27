@@ -397,11 +397,22 @@ When PRESERVE-MACOS-PREFETCH is non-nil, retain queued macOS utterances."
            :volume kokoro-reader-volume :payload (kokoro-reader--payload text)
            :curl-program kokoro-reader-curl-program :endpoint kokoro-reader-endpoint))))
 
+(defun kokoro-reader--speakable-texts (texts)
+  "Return TEXTS as they are spoken, without the empty ones.
+A `reader-hold-after' text property, which asks for a pause, is carried over."
+  (seq-remove #'string-empty-p
+              (mapcar (lambda (text)
+                        (let ((spoken (kokoro-reader--speech-text text)))
+                          (if (and (not (string-empty-p text))
+                                   (get-text-property 0 'reader-hold-after text))
+                              (propertize spoken 'reader-hold-after t)
+                            spoken)))
+                      texts)))
+
 (defun kokoro-reader-prefetch-kokoro-texts (texts)
   "Append ordered future Kokoro TEXTS to the resident native queue."
   (when (memq kokoro-reader-backend '(kokoro irodori))
-    (setq texts (seq-remove #'string-empty-p
-                            (mapcar #'kokoro-reader--speech-text texts)))
+    (setq texts (kokoro-reader--speakable-texts texts))
     (let* ((wanted (mapcar #'kokoro-reader--kokoro-key
                            (seq-take texts kokoro-reader-kokoro-prefetch-count)))
            (pending
@@ -413,8 +424,11 @@ When PRESERVE-MACOS-PREFETCH is non-nil, retain queued macOS utterances."
              kokoro-reader--macos-prefetch-queue))
            (existing (mapcar (lambda (entry) (plist-get entry :key)) pending)))
       (when (equal existing (seq-take wanted (length existing)))
-        (dolist (key (seq-drop wanted (length existing)))
-          (kokoro-reader--enqueue-kokoro-text (nth 1 key)))))))
+        (cl-loop for key in (seq-drop wanted (length existing))
+                 for text in (seq-drop texts (length existing))
+                 for entry = (kokoro-reader--enqueue-kokoro-text (nth 1 key))
+                 when (get-text-property 0 'reader-hold-after text)
+                 do (reader-speech-queue-hold-after entry))))))
 
 (defun kokoro-reader--play (audio-file overlay &optional backend-label)
   (let ((process
@@ -566,8 +580,7 @@ When PRESERVE-MACOS-PREFETCH is non-nil, retain queued macOS utterances."
   "Append ordered future TEXTS to the resident AVSpeechSynthesizer queue."
   (when (and kokoro-reader-macos-prefetch-enabled
              (eq kokoro-reader-backend 'macos))
-    (setq texts (seq-remove #'string-empty-p
-                            (mapcar #'kokoro-reader--speech-text texts)))
+    (setq texts (kokoro-reader--speakable-texts texts))
     (let* ((wanted (mapcar #'kokoro-reader--macos-key
                            (seq-take texts kokoro-reader-macos-prefetch-count)))
            (pending (seq-remove
@@ -580,11 +593,14 @@ When PRESERVE-MACOS-PREFETCH is non-nil, retain queued macOS utterances."
       ;; interrupting the current voice.  Normal continuous reading always
       ;; supplies the same retained prefix; only append its missing suffix.
       (when (equal existing (seq-take wanted (length existing)))
-        (dolist (key (seq-drop wanted (length existing)))
-          (let ((kokoro-reader-macos-voice (nth 1 key))
-                (kokoro-reader-macos-rate (nth 2 key))
-                (kokoro-reader-volume (nth 3 key)))
-            (kokoro-reader--enqueue-macos-text (car key))))))))
+        (cl-loop for key in (seq-drop wanted (length existing))
+                 for text in (seq-drop texts (length existing))
+                 for entry = (let ((kokoro-reader-macos-voice (nth 1 key))
+                                   (kokoro-reader-macos-rate (nth 2 key))
+                                   (kokoro-reader-volume (nth 3 key)))
+                               (kokoro-reader--enqueue-macos-text (car key)))
+                 when (get-text-property 0 'reader-hold-after text)
+                 do (reader-speech-queue-hold-after entry))))))
 
 (defun kokoro-reader-prefetch-macos-text (text)
   "Asynchronously synthesize macOS speech for one future TEXT."

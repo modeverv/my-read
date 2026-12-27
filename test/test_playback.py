@@ -85,6 +85,21 @@ class QueueTests(unittest.TestCase):
         queue.complete(1, 1)
         self.assertEqual(queue.render(4, 0), b"\x01\x00" * 4)
 
+    def test_hold_finishes_the_current_utterance_and_keeps_the_next(self):
+        queue = PlaybackQueue(0)
+        for id, pcm in ((1, b"\x01\x00" * 4), (2, b"\x02\x00" * 4)):
+            queue.reserve(id)
+            queue.append(id, 0, pcm)
+            queue.complete(id, 1)
+        queue.hold_after(99)
+        queue.hold_after(1)
+        queue.render(2, 0)
+        self.assertEqual(queue.render(4, 1), b"\x01\x00" * 2 + bytes(4))
+        self.assertEqual([e[1:] for e in queue.due_events(9)], [("started", 1), ("finished", 1)])
+        self.assertEqual(queue.render(4, 10), bytes(8))
+        queue.play()
+        self.assertEqual(queue.render(4, 11), b"\x02\x00" * 4)
+
     def test_volume_and_wav_validation(self):
         queue = PlaybackQueue(0)
         queue.reserve(1, .5)
@@ -182,6 +197,30 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([started["event"], finished["event"]], ["started", "finished"])
         self.assertGreaterEqual(finished["device_time"] - started["device_time"], .19)
         self.assertLessEqual(finished["device_time"], time.monotonic())
+
+    async def test_hold_after_keeps_the_next_utterance_until_play(self):
+        headers = {"Authorization": "Bearer " + self.ready["delivery_token"]}
+        await self.ws.send_json(dict(command="hold"))
+        for id in (1, 2):
+            await self.reserve(id)
+        await self.ws.send_json(dict(command="holdAfter", id=1))
+        for id in (1, 2):
+            async with self.http.post(self.url("0", id), data=wav(), headers=headers) as response:
+                self.assertLess(response.status, 300)
+            async with self.http.post(self.url("done", id), json=dict(count=1),
+                                      headers=headers) as response:
+                self.assertLess(response.status, 300)
+            self.assertEqual((await self.ws.receive_json(timeout=2))["event"], "loaded")
+        await self.ws.send_json(dict(command="play"))
+        for name in ("started", "finished"):
+            event = await self.ws.receive_json(timeout=2)
+            self.assertEqual((event["event"], event["id"]), (name, 1))
+        await asyncio.sleep(.2)
+        self.assertEqual([e.id for e in self.service.session["queue"].entries], [2])
+        self.assertFalse(self.service.session["queue"].entries[0].started)
+        await self.ws.send_json(dict(command="play"))
+        event = await self.ws.receive_json(timeout=2)
+        self.assertEqual((event["event"], event["id"]), ("started", 2))
 
     async def test_request_endpoint_without_registration(self):
         self.generator.playback_targets = {}

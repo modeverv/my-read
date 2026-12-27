@@ -195,6 +195,11 @@ buffer-localな状態と共有resourceを巨大なstate objectへ混在させて
 follower・noter timer停止です。文書bufferのkillでは、その文書が所有する音声だけを
 停止します。別bufferのmode無効化は無関係な再生を止めません。
 
+画像だけのKindleページでは、そのページ最後の発話に `holdAfter` を予約します。playerは
+その発話の後で止まり、次ページ以降の生成済み音声は保持されます。待ち時間が過ぎると
+`play` で再開し、次の発話の開始がページを送ります。出力遅延（Bluetoothで約0.3秒）は
+短い発話より長いことがあるため、開始・終了eventへの反応では保留しません。
+
 遅延した連続送り・warmup・prefetch timerは作成時generationを保持します。再生対象の
 bufferが同じでもsource URLが変わればdocument identityが変わります。古いbridge processの
 filter出力は新しい接続のfragmentへ混ぜません。

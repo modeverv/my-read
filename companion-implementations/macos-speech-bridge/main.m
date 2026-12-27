@@ -12,6 +12,7 @@
 @property(nonatomic, strong) NSMutableDictionary<NSNumber *, NSString *> *outputPaths;
 @property(nonatomic, strong) NSMutableArray<NSNumber *> *scheduledIdentifiers;
 @property(nonatomic, strong) NSNumber *playingIdentifier;
+@property(nonatomic, strong) NSMutableSet<NSNumber *> *holdAfterIdentifiers;
 @property(nonatomic) BOOL engineConfigured;
 @property(nonatomic) BOOL holdPlayback;
 @property(nonatomic) BOOL startDelayScheduled;
@@ -34,6 +35,7 @@
         _completed = [NSMutableSet set];
         _outputPaths = [NSMutableDictionary dictionary];
         _scheduledIdentifiers = [NSMutableArray array];
+        _holdAfterIdentifiers = [NSMutableSet set];
         _warmupTarget = 1;
         [self reloadDictionary];
     }
@@ -276,7 +278,10 @@
     [self.scheduledIdentifiers removeObjectAtIndex:0];
     [self emit:@"finished" id:identifier message:nil voice:nil rate:nil];
     self.playingIdentifier = nil;
-    if (self.scheduledIdentifiers.count > 0) {
+    if (self.holdPlayback) {
+        // Buffers already scheduled on the player stay there until "play".
+        [self.player pause];
+    } else if (self.scheduledIdentifiers.count > 0) {
         self.playingIdentifier = self.scheduledIdentifiers.firstObject;
         [self emit:@"started" id:self.playingIdentifier message:nil voice:nil rate:nil];
     } else {
@@ -310,6 +315,30 @@
             [self.player scheduleBuffer:buffer completionHandler:nil];
         }
     }
+    // The buffers above finish when they are heard, which is a whole output
+    // latency (0.3 s over Bluetooth) after the player went on to the next
+    // utterance. This one-frame tail tells when to pause the player instead.
+    AVAudioPCMBuffer *tail = [[AVAudioPCMBuffer alloc]
+        initWithPCMFormat:buffers.firstObject.format frameCapacity:1];
+    tail.frameLength = 1;
+    const AudioBufferList *samples = tail.mutableAudioBufferList;
+    for (UInt32 index = 0; index < samples->mNumberBuffers; index++) {
+        memset(samples->mBuffers[index].mData, 0, samples->mBuffers[index].mDataByteSize);
+    }
+    __weak MyReadSpeechRuntime *weakTailSelf = self;
+    [self.player scheduleBuffer:tail
+         completionCallbackType:AVAudioPlayerNodeCompletionDataRendered
+              completionHandler:^(AVAudioPlayerNodeCompletionCallbackType type) {
+        (void)type;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            MyReadSpeechRuntime *runtime = weakTailSelf;
+            if (!runtime || token != runtime.generationToken ||
+                ![runtime.holdAfterIdentifiers containsObject:identifier]) return;
+            [runtime.holdAfterIdentifiers removeObject:identifier];
+            runtime.holdPlayback = YES;
+            [runtime.player pause];
+        });
+    }];
 }
 
 - (void)flushCompletedInOrder:(NSUInteger)token {
@@ -502,6 +531,7 @@
     [self.completed removeAllObjects];
     [self.outputPaths removeAllObjects];
     [self.scheduledIdentifiers removeAllObjects];
+    [self.holdAfterIdentifiers removeAllObjects];
     self.playingIdentifier = nil;
     self.holdPlayback = NO;
     self.startDelayScheduled = NO;
@@ -525,6 +555,9 @@
         [self discardIdentifier:command[@"id"]];
     } else if ([name isEqualToString:@"hold"]) {
         self.holdPlayback = YES;
+    } else if ([name isEqualToString:@"holdAfter"]) {
+        if ([command[@"id"] isKindOfClass:[NSNumber class]])
+            [self.holdAfterIdentifiers addObject:command[@"id"]];
     } else if ([name isEqualToString:@"play"]) {
         self.holdPlayback = NO;
         self.warmupTarget = MAX(1, [command[@"warmup"] unsignedIntegerValue]);

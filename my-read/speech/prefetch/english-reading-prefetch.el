@@ -132,6 +132,13 @@ does without changing the displayed page."
                       english-reading-mode-macos-prefetch-chunk-count))
                  (kokoro-reader-prefetch-kokoro-texts texts))))))))))
 
+(defun english-reading-mode--prefetch-context ()
+  "Return the speech context which future audio has to follow.
+During a pause after a held chunk nothing is active, yet its successors can
+still be prepared."
+  (or english-reading-mode--active-speech
+      (plist-get english-reading-mode--continuous-state :held)))
+
 (defun english-reading-mode--monitor-macos-prefetch ()
   "Replenish future resident audio for the latest active speech context."
   (if (not (and english-reading-mode--continuous-state
@@ -140,11 +147,9 @@ does without changing the displayed page."
         (when (timerp english-reading-mode--macos-prefetch-monitor-timer)
           (cancel-timer english-reading-mode--macos-prefetch-monitor-timer))
         (setq english-reading-mode--macos-prefetch-monitor-timer nil))
-    (when (and english-reading-mode--active-speech
-               (english-reading-mode--continuous-context-owned-p
-                english-reading-mode--active-speech))
-      (english-reading-mode--prefetch-next-macos-sentence
-       english-reading-mode--active-speech))))
+    (when-let* ((context (english-reading-mode--prefetch-context)))
+      (when (english-reading-mode--continuous-context-owned-p context)
+        (english-reading-mode--prefetch-next-macos-sentence context)))))
 
 (defun english-reading-mode--start-macos-prefetch-monitor ()
   "Start periodic replenishment for continuous resident speech audio."
