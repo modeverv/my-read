@@ -226,7 +226,8 @@ Sentence state lasts only in this buffer and is invalidated by text changes."
   "Read English text or a DocView PDF with Kokoro or macOS speech.
 
 `j' reads and stays for review, advancing on the next press after completion.
-`k' moves to the previous sentence, `SPC' rereads it, and `s' reads continuously.  The macOS backend groups continuous
+`k' moves to the previous sentence, `SPC' rereads it, and `s' reads
+continuously.  The macOS backend groups continuous
 speech into short multi-sentence chunks.  `i' is reserved for Org-noter.  The
 buffer is read-only while this mode is active.  Speech lifecycle is exposed
 through `english-reading-mode-speech-start-hook' and

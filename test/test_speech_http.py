@@ -33,6 +33,9 @@ def wav_bytes(frames=240):
 
 class ProtocolTests(unittest.TestCase):
     def setUp(self):
+        architecture = patch.object(server.platform, "machine", return_value="arm64")
+        architecture.start()
+        self.addCleanup(architecture.stop)
         self.calls = []
         def synth(text, options):
             self.calls.append((text, options, threading.get_ident()))
@@ -224,7 +227,17 @@ class ProtocolTests(unittest.TestCase):
 
 
 class ValidationTests(unittest.TestCase):
-    def test_auto_language_script_rules_and_defaults(self):
+    def test_intel_mac_defaults_to_native_but_preserves_explicit_backend(self):
+        with patch.object(server.platform, "system", return_value="Darwin"), \
+             patch.object(server.platform, "machine", return_value="x86_64"):
+            for language, voice in (("en", "Samantha"), ("ja", "Kyoko")):
+                result = server.validate(dict(text="Hello", language=language))
+                self.assertEqual(result["backend"], "macos")
+                self.assertEqual(result["voice"], voice)
+            self.assertEqual(server.validate(dict(text="Hello", backend="kokoro"))["backend"], "kokoro")
+
+    @patch.object(server.platform, "machine", return_value="arm64")
+    def test_auto_language_script_rules_and_defaults(self, _machine):
         for text, language in [("日本語のAPIです。", "ja"), ("漢字", "ja"), ("ｶﾀｶﾅ", "ja"),
                                ("𠮷野家", "ja"), ("Hello!", "en"), ("Ｈｅｌｌｏ", "en"),
                                ("123 ! 😀", "en")]:
@@ -268,10 +281,31 @@ class ValidationTests(unittest.TestCase):
 
     def test_validation_rejects_bad_types_and_nonfinite_speed(self):
         for data in [[], {"text": " "}, {"text": 3}, {"text": "x", "speed": True},
-                     {"text": "x", "speed": float('nan')}, {"text": "x", "voice": []},
-                     {"text": "x", "backend": "irodori", "language": "en"}]:
+                     {"text": "x", "speed": float('nan')}, {"text": "x", "voice": []}]:
             with self.subTest(data=data), self.assertRaises(ValueError):
                 server.validate(data)
+
+    def test_irodori_reads_both_languages_with_the_generated_default_voice(self):
+        for language, text in (("ja", "日本語"), ("en", "English")):
+            with self.subTest(language=language):
+                options = server.validate(dict(text=text, language=language, backend="irodori"))
+                self.assertEqual((options["backend"], options["voice"]), ("irodori", "default"))
+        auto = server.validate(dict(text="Hello there.", language="auto",
+                                    language_options={"en": {"backend": "irodori", "speed": 2.5}}))
+        self.assertEqual((auto["language"], auto["backend"], auto["speed"]), ("en", "irodori", 2.5))
+
+    def test_speed_limit_depends_on_backend(self):
+        ok = [dict(backend="irodori", speed=3.0), dict(backend="irodori", speed=0.5),
+              dict(backend="kokoro", speed=2.0), dict(backend="macos", speed=2)]
+        for extra in ok:
+            with self.subTest(extra=extra):
+                self.assertEqual(server.validate(dict(text="日本語", language="ja", **extra))["speed"],
+                                 extra["speed"])
+        for extra, limit in [(dict(backend="irodori", speed=3.01), "3"),
+                             (dict(backend="kokoro", speed=2.01), "2"),
+                             (dict(backend="macos", speed=2.5), "2")]:
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, f"between 0.5 and {limit}$"):
+                server.validate(dict(text="日本語", language="ja", **extra))
 
     def test_truncated_stream_and_wrong_order(self):
         for data in [b'{"type":"start","protocol":1}\n',

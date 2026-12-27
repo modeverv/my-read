@@ -81,7 +81,7 @@
     [stack addArrangedSubview:buttons];
     self.detail = [self label:@"待受: 0.0.0.0:8765\nEmacs接続先: http://127.0.0.1:8765" size:13];
     [stack addArrangedSubview:self.detail];
-    [stack addArrangedSubview:[self label:@"英語: Kokoro / macOS　日本語: Kokoro / Irodori / macOS" size:12]];
+    [stack addArrangedSubview:[self label:@"英語: Kokoro / Irodori / macOS　日本語: Kokoro / Irodori / macOS" size:12]];
     [stack addArrangedSubview:[self label:@"アプリを閉じても配信は継続します。停止には「停止」を使います。\nEmacsで読み上げると、停止中のサーバーは自動起動します。" size:12]];
     [self.window.contentView addSubview:stack];
     [NSLayoutConstraint activateConstraints:@[

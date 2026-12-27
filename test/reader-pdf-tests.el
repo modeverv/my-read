@@ -299,7 +299,10 @@
                           (english-reading-mode--pdf-page-ranges)))
             (setq-local english-reading-mode--pdf-page 1)
             (setq-local english-reading-mode--pdf-text-point 1)
-            (cl-letf (((symbol-function 'doc-view-current-page)
+            (cl-letf (((symbol-function 'image-mode-window-get)
+                       (lambda (property &optional _window)
+                         (when (eq property 'page) shown-page)))
+                      ((symbol-function 'doc-view-current-page)
                        (lambda () shown-page))
                       ((symbol-function 'doc-view-goto-page)
                        (lambda (page) (setq shown-page page)))
@@ -349,12 +352,9 @@
                           (english-reading-mode--pdf-page-ranges)))
             (setq-local english-reading-mode--pdf-page 1)
             (setq-local english-reading-mode--pdf-text-point 1)
-            ;; PDF Tools expands current-page to image-mode-window-get when compiled.
             (cl-letf (((symbol-function 'image-mode-window-get)
                        (lambda (property &optional _window)
                          (when (eq property 'page) shown-page)))
-                      ((symbol-function 'pdf-view-current-page)
-                       (lambda () shown-page))
                       ((symbol-function 'pdf-view-goto-page)
                        (lambda (page) (setq shown-page page))))
               (english-reading-mode-next-page)
@@ -367,6 +367,27 @@
         (kill-buffer pdf-buffer))
       (when (buffer-live-p text-buffer)
         (kill-buffer text-buffer)))))
+
+(ert-deftest english-reading-mode-pdf-page-access-uses-window-property ()
+  (save-window-excursion
+    (with-temp-buffer
+      (switch-to-buffer (current-buffer))
+      (setq-local major-mode 'pdf-view-mode)
+      (let ((window (selected-window))
+            requested-windows)
+        (cl-letf (((symbol-function 'image-mode-window-get)
+                   (lambda (property &optional requested-window)
+                     (should (eq property 'page))
+                     (push requested-window requested-windows)
+                     4)))
+          (should (= (english-reading-mode--pdf-current-page) 4))
+          (should (= (plist-get (reader-document-pdf--location window) :page)
+                     4))
+          (should (= (nth 2 (english-reading-mode--pdf-highlight-scroll-state
+                             (list :window window)))
+                     4))
+          (should (equal (nreverse requested-windows)
+                         (list nil nil window))))))))
 
 (ert-deftest english-reading-mode-pdf-matches-words-and-merges-line-rectangles ()
   (let* ((words

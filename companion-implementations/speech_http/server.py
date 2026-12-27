@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 import io
 import json
 import os
+import platform
 import re
 import select
 import socket
@@ -60,16 +61,16 @@ def validate(data):
             if not isinstance(profile, dict) or any(key not in SPEECH_OPTIONS for key in profile):
                 raise ValueError("language_options allows only backend, voice, speed, rate and lang_code")
         data = dict(data, **profiles.get(language, {}))
-    backend = data.get("backend", "kokoro" if language == "en" else "macos")
+    intel_mac = platform.system() == "Darwin" and platform.machine() == "x86_64"
+    backend = data.get("backend", "kokoro" if language == "en" and not intel_mac else "macos")
     if backend not in ("kokoro", "macos", "irodori"):
         raise ValueError("backend must be kokoro, macos or irodori")
-    if backend == "irodori" and language != "ja":
-        raise ValueError("irodori supports Japanese only")
     speed = data.get("speed", 1.0)
-    if isinstance(speed, bool) or not isinstance(speed, (int, float)) or not 0.5 <= speed <= 2:
-        raise ValueError("speed must be between 0.5 and 2")
+    max_speed = 3 if backend == "irodori" else 2  # Irodori stretches after 1x synthesis
+    if isinstance(speed, bool) or not isinstance(speed, (int, float)) or not 0.5 <= speed <= max_speed:
+        raise ValueError(f"speed must be between 0.5 and {max_speed}")
     defaults = {"kokoro": "bf_emma" if language == "en" else "jf_alpha",
-                "macos": "Samantha" if language == "en" else "Kyoko", "irodori": "asuka"}
+                "macos": "Samantha" if language == "en" else "Kyoko", "irodori": "default"}
     voice = data.get("voice", defaults[backend])
     if not isinstance(voice, str) or len(voice) > 100 or voice.startswith("-"):
         raise ValueError("invalid voice")

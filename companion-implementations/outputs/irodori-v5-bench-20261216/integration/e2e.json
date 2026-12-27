@@ -1,0 +1,86 @@
+[
+  {
+    "case": "irodori-reading-s1",
+    "speed": 1.0,
+    "first_s": 9.508,
+    "warm_median_s": 1.797,
+    "warm_s": [
+      1.674,
+      1.954,
+      1.797
+    ],
+    "audio_s": 20.64,
+    "sample_rate": 48000,
+    "rtfx": 11.48
+  },
+  {
+    "case": "irodori-reading-s3",
+    "speed": 3.0,
+    "first_s": 1.825,
+    "warm_median_s": 1.752,
+    "warm_s": [
+      1.752,
+      1.728,
+      1.788
+    ],
+    "audio_s": 6.883,
+    "sample_rate": 48000,
+    "rtfx": 3.93
+  },
+  {
+    "case": "irodori-long-s1",
+    "speed": 1.0,
+    "first_s": 2.422,
+    "warm_median_s": 2.528,
+    "warm_s": [
+      2.618,
+      2.528,
+      2.299
+    ],
+    "audio_s": 29.55,
+    "sample_rate": 48000,
+    "rtfx": 11.69
+  },
+  {
+    "case": "irodori-long-s3",
+    "speed": 3.0,
+    "first_s": 2.348,
+    "warm_median_s": 2.185,
+    "warm_s": [
+      2.372,
+      2.15,
+      2.185
+    ],
+    "audio_s": 9.851,
+    "sample_rate": 48000,
+    "rtfx": 4.51
+  },
+  {
+    "case": "kokoro-en",
+    "speed": 1.0,
+    "first_s": 0.977,
+    "warm_median_s": 0.121,
+    "warm_s": [
+      0.122,
+      0.121,
+      0.12
+    ],
+    "audio_s": 5.85,
+    "sample_rate": 24000,
+    "rtfx": 48.39
+  },
+  {
+    "case": "kokoro-ja",
+    "speed": 1.0,
+    "first_s": 0.179,
+    "warm_median_s": 0.159,
+    "warm_s": [
+      0.158,
+      0.159,
+      0.159
+    ],
+    "audio_s": 8.875,
+    "sample_rate": 24000,
+    "rtfx": 55.88
+  }
+]

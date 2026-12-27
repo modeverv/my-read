@@ -46,3 +46,31 @@ send library data over the network. To override the detected title manually:
 The bridge never crawls or saves a whole book. It reads only the currently
 visible page and temporarily visits at most two following pages for the
 existing in-memory prefetch queue, restoring Kindle.app to the source page.
+
+## Pictures
+
+Kindle.app puts the word `画像` in its page text where a picture is. The reader
+shows the picture there instead.
+
+Accessibility gives no position for a picture, so the bridge captures the
+Kindle.app window and cuts it out. This needs one more permission: allow Emacs
+in **System Settings → Privacy & Security → Screen & System Audio Recording**,
+then restart Emacs. Without it the reader keeps showing `画像`. Only the Kindle
+window is captured; the temporary file is removed as soon as it has been read,
+and the pictures stay in memory.
+
+- Picture-only pages (cover, illustrations, figures) show the whole picture.
+- On pages with text, large pictures and solid ornaments are cut out. A tall
+  thin rule from a vertical book is shown lying flat.
+- If a picture cannot be located (for example a tiny inline glyph image), the
+  whole text area of the page is shown instead.
+- The underlying buffer text is still `画像`, so it is still spoken.
+  Continuous reading waits `my-read-k-image-linger-seconds` (4) before leaving
+  a picture-only page.
+- The Kindle window must not be minimized.
+
+```elisp
+(setq my-read-k-show-images nil)        ; keep the word only; reconnect with r
+(setq my-read-k-image-scale 1.5)        ; larger, still within the window
+(setq my-read-k-image-linger-seconds 0) ; do not wait on picture pages
+```

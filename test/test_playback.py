@@ -169,7 +169,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
     async def test_three_party_delivery_and_finished_only_after_play(self):
         await self.ws.send_json(dict(command="hold"))
         await self.reserve()
-        payload = dict(text="One. Two.", language="en", playback=self.delivery())
+        payload = dict(text="One. Two.", language="en", backend="kokoro", playback=self.delivery())
         endpoint = f"http://127.0.0.1:{self.generator.server_port}"
         await asyncio.to_thread(deliver, endpoint, payload)
         loaded = await self.ws.receive_json(timeout=2)

@@ -35,6 +35,7 @@ MODEL_ID = os.environ.get(
 )
 DEFAULT_VOICE = os.environ.get("KOKORO_VOICE", "bf_emma")
 DEFAULT_LANG_CODE = os.environ.get("KOKORO_LANG_CODE", "b")
+KOKORO_MAX_SPEED = 2.0
 
 # Kokoro/MLX work is serialized on one persistent worker thread.
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="kokoro-mlx")
@@ -47,7 +48,8 @@ class SpeechRequest(BaseModel):
     model: str = MODEL_ID
     input: str = Field(min_length=1, max_length=12_000)
     voice: str = DEFAULT_VOICE
-    speed: float = Field(default=1.0, ge=0.5, le=2.0)
+    # The upper bound depends on the model (Irodori 3.0, Kokoro 2.0); see speech().
+    speed: float = Field(default=1.0, ge=0.5)
     lang_code: str = DEFAULT_LANG_CODE
     response_format: Literal["wav"] = "wav"
     stream: bool = False
@@ -191,6 +193,15 @@ async def speech(payload: SpeechRequest) -> Response:
         raise HTTPException(
             status_code=400,
             detail="This server returns complete WAV files; stream=false is required",
+        )
+
+    name, max_speed = (("Irodori", irodori_backend.MAX_SPEED)
+                       if payload.model == "irodori-tts"
+                       else ("Kokoro", KOKORO_MAX_SPEED))
+    if not payload.speed <= max_speed:
+        raise HTTPException(
+            status_code=422,
+            detail=f"{name} speed must be between 0.5 and {max_speed}",
         )
 
     text = " ".join(payload.input.split())

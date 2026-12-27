@@ -3,7 +3,17 @@ PYTHON := $(COMPANION_DIR)/.venv/bin/python
 export PYTHONPATH := $(COMPANION_DIR)$(if $(PYTHONPATH),:$(PYTHONPATH))
 
 run:
+	@if [ "$$(uname -sm)" = "Darwin x86_64" ]; then \
+		echo "Intel Mac: use make speech-server (macOS voices); Kokoro/MLX requires Apple Silicon."; exit 1; \
+	fi
 	uv run --directory "$(COMPANION_DIR)" --extra japanese python kokoro_server.py --host 127.0.0.1 --port 8000
+
+.PHONY: setup
+setup:
+	uv sync --directory "$(COMPANION_DIR)" --locked --extra playback --extra japanese
+	ln -sf "$$(command -v ffmpeg)" "$(COMPANION_DIR)/.venv/bin/ffmpeg"
+	ln -sf "$$(command -v ffplay)" "$(COMPANION_DIR)/.venv/bin/ffplay"
+	$(MAKE) my-read-speech-build my-read-k-build speech-app-build
 
 ORG_NOTER_DIR := $(shell find $(HOME)/.emacs.d/elpa -maxdepth 1 -type d -name 'org-noter-*' 2>/dev/null | sort | tail -1)
 EMACS ?= /Applications/Emacs-takaxp/Emacs.app/Contents/MacOS/Emacs
@@ -13,13 +23,29 @@ PDF_TOOLS_DIR := $(shell find $(HOME)/.emacs.d/elpa -maxdepth 1 -type d -name 'p
 MARKDOWN_MODE_DIR := $(shell find $(HOME)/.emacs.d/elpa -maxdepth 1 -type d -name 'markdown-mode-*' 2>/dev/null | sort | tail -1)
 TABLIST_DIR := $(shell find $(HOME)/.emacs.d/elpa -maxdepth 1 -type d -name 'tablist-*' 2>/dev/null | sort | tail -1)
 
+.PHONY: pdf-tools-build
+pdf-tools-build:
+	@test -n "$(PDF_TOOLS_DIR)" || { echo "Install the Emacs pdf-tools package first."; exit 1; }
+	@set -e; poppler_prefix="$$(mise where conda:poppler)"; \
+	 glib_prefix="$$(mise where conda:glib)"; \
+	 export PKG_CONFIG_PATH="$$poppler_prefix/lib/pkgconfig"; \
+	 for dep in zlib freetype harfbuzz expat; do \
+	   PKG_CONFIG_PATH="$$PKG_CONFIG_PATH:$$(mise where conda:$$dep)/lib/pkgconfig"; \
+	 done; \
+	 export ACLOCAL_PATH="$$(mise where conda:pkg-config)/share/aclocal"; \
+	 export CPPFLAGS="-I$$glib_prefix/lib/glib-2.0/include"; \
+	 cd "$(PDF_TOOLS_DIR)/build/server"; \
+	 autoreconf -fi; ./configure LDFLAGS="-L$$glib_prefix/lib -Wl,-rpath,$$poppler_prefix/lib"; \
+	 $(MAKE); cp epdfinfo "$(PDF_TOOLS_DIR)/epdfinfo"
+
 .PHONY: my-read-k-build my-read-speech-build my-read-k-test my-read-k-ert my-read-k-check
 
 my-read-k-build:
 	swift build --package-path companion-implementations/my-read-k2/bridge --configuration release
 
+# Universal: the binary is shared between Intel and Apple Silicon Macs by file sync.
 my-read-speech-build:
-	clang -fobjc-arc -O2 -Wall -Wextra -mmacosx-version-min=13.0 \
+	clang -arch arm64 -arch x86_64 -fobjc-arc -O2 -Wall -Wextra -mmacosx-version-min=13.0 \
 		-framework Foundation -framework AVFoundation \
 		companion-implementations/macos-speech-bridge/main.m \
 		-o companion-implementations/macos-speech-bridge/my-read-speech-bridge

@@ -44,22 +44,45 @@ WAVチャンクを順番に受け取れます。
 | 英語 | Kokoro | `bf_emma`（イギリス英語） |
 | 日本語 | macOS（日本語の既定） | `Kyoko` |
 | 日本語 | Kokoro | `jf_alpha` |
-| 日本語 | Irodori | `asuka`（参照音声が必要） |
+| 日本語・英語 | Irodori | `default`（Irodoriが生成した声。`asuka`も選択可） |
 
-英語はmacOS音声も指定できます。Irodoriは現在日本語のみです。
+英語はmacOS音声とIrodoriも指定できます。
 日本語Kokoroは `uv sync --directory companion-implementations --extra japanese`、Irodoriは[専用のセットアップ](docs/README-irodori.md)が必要です。
-Irodoriの参照音声 `companion-implementations/assets/asuka.wav` はリポジトリに含まれません。
+Irodoriの`default`は録音を使わず、初回に`companion-implementations/assets/irodori-default.wav`を自動生成します。
+`asuka`を選ぶ場合の参照音声 `companion-implementations/assets/asuka.wav` はリポジトリに含まれません。
 
 ### Emacsなしで起動する
 
-Apple Silicon Macで、このリポジトリのディレクトリから実行します。
-Python・uvとApple Command Line Toolsを先に導入してください。
+Intel／Apple Silicon Macで、このリポジトリのディレクトリから実行します。
+miseとApple Command Line Toolsを先に導入してください。
 
 ```sh
-uv sync --directory companion-implementations
-brew install ffmpeg
+mise install
+mise exec -- make setup
+mise exec -- make speech-gui
+```
+
+Python 3.12・uv・ffmpegをmiseで揃え、`companion-implementations/.venv` を作成します。
+`make setup` は音声・KindleブリッジとGUIもビルドします。
+miseがシェルで有効なら、以後は通常の `make` コマンドを使えます。
+
+```sh
 make speech-gui
 ```
+
+Intel Macでは英語・日本語ともmacOS標準音声（Samantha／Kyoko）が既定です。
+ローカルのMLX版Kokoro／Irodoriと `make run` はApple Silicon専用です。
+別MacのKokoroを使う場合は、接続先と音声エンジンを明示的に設定してください。
+Emacs設定で既に `kokoro-reader-backend` を指定している場合は、その設定が優先されます。
+
+別のMacから同期した `.venv` は再利用できません。既存環境を退避して
+`mise exec -- make setup` で作り直してください。ffmpeg／ffplayへのリンクも
+この仮想環境内に作るため、Finderやlaunchdから起動しても音声変換できます。
+
+Emacs側には `google-translate`、`org-noter`、`pdf-tools`、`nov`、`markdown-mode`
+を `M-x package-install` で導入してください。PDF Toolsの補助プログラムは
+`mise exec -- make pdf-tools-build` でビルドできます。必要なPopplerとビルドツールも
+miseで管理しているため、Intel版Homebrewのソースビルドは不要です。
 
 初回はアプリを自動ビルドします。以後はFinderで
 `companion-implementations/speech-http-app/build/Reader Speech Server.app` を開いて起動できます。
@@ -200,7 +223,7 @@ nov.elでEPUBを開き、翻訳対象の1文をハイライトしながら読書
 - PDF／EPUBのページ、表示位置、表示倍率を自動保存・復元
 - PDF／EPUB／Kindle／EWWをorg-noterで統一して記録
 - EWWのURL履歴からWebページを再訪し、arXiv HTMLの数式・図を表示
-- `M-x my-read-change-speed` で現在の読み上げ言語の速度を変更
+- `C-c +` / `C-c -`（または `M-x my-read-change-speed`）で、今読み上げている音声エンジンの速度を変更
 - PDFの選択範囲を永続ハイライトとして保存
 - Kindleでは前後2ページをメモリ上だけにキャッシュ
 - Kindle本文をファイルへ保存しない
@@ -341,9 +364,9 @@ GitHubの日本語READMEなどが英語音声になる場合は、
 
 日本語Kokoroの導入手順は[依存関係の設定](docs/README-kokoro-emacs.md#1-install-dependencies)を参照してください。
 
-Irodoriの参照音声方式も追加しています。
-`M-x my-read-set-japanese-speech-backend`で`irodori`を選ぶと、
-`companion-implementations/assets/asuka.wav`をもとに日本語を読み上げます。
+Irodoriも使えます。
+`M-x my-read-set-japanese-speech-backend`（英語は`M-x my-read-set-english-speech-backend`）で
+`irodori`を選ぶと、`my/read-irodori-voice`の声（既定`default`）で読み上げます。
 [導入・設定・切り戻し](docs/README-irodori.md)を参照してください。
 
 日本語と英語の速度は個別に設定できます。
@@ -353,19 +376,43 @@ Irodoriの参照音声方式も追加しています。
 | 日本語（Apple） | `my/read-japanese-macos-rate`（540） | `M-x my-read-change-speed` |
 | 日本語（Kokoro） | `my/read-japanese-kokoro-speed`（1.0倍） | `M-x my-read-change-speed` |
 | 日本語（Irodori） | `my/read-japanese-irodori-speed`（1.0倍） | `M-x my-read-change-speed` |
+| 英語（Irodori） | `my/read-english-irodori-speed`（1.0倍） | `M-x my-read-change-speed` |
 | 英語（Kokoro） | `kokoro-reader-speed`（1.0倍） | `M-x my-read-change-speed` |
+| 英語（Apple） | `my/read-english-macos-rate`（180） | `M-x my-read-change-speed` |
 
-Apple音声は毎分語数を正の整数、Kokoroは言語ごとの速度倍率（0.5〜2.0、通常1.0）を入力すると、
-その言語の開いている読書バッファと、
-以後開く文書に反映されます。対象言語を読み上げ中なら再生と先読みを停止し、
-`s`または`SPC`で再開すると新しい速度を使います。他方の言語の速度は変わりません。
-Apple音声を英語の既定に戻した場合は、同じコマンドで`my/read-english-macos-rate`（毎分語数）を変更します。
-`my-read-change-speed` は現在の英語・日本語設定に応じて変更先を選びます。
-コマンドの変更は現在のEmacsセッション内で有効です。再起動後も使う値は設定ファイルに記述してください。
+速度コマンドは、**今その本文を実際に読み上げている音声エンジン**の設定だけを変更します。
+`my/read-japanese-speech-backend`の値ではなく、読み上げ中の本文（なければ現在の読書バッファ、
+それもなければ中央の読書ペイン）が使うエンジンを見ます。LookupやメモのペインやPDF表示から
+実行しても、読み上げ中の本・PDFの本文が対象です。サーバーが言語を判定する
+Kindle／EWW／PDFでは、読み上げ中の文（なければカーソル位置、PDFは読書位置）の文字で、サーバーと同じ規則
+（日本語の文字があれば日本語、なければ英字があれば英語、どちらもなければ本の言語）で判断します。
+入力中に読み上げが次の文へ進んでも、プロンプトに表示したエンジンの速度を変更します。
+
+| コマンド | キー | 動作 |
+| --- | --- | --- |
+| `my-read-change-speed` | `M-x` | 値を入力（例: `日本語 Irodori の速度（0.5〜3.0倍）: `） |
+| `my-read-speed-up` | `C-c +` | 1段階速く（倍率は+0.25、Apple音声は毎分語数の10%） |
+| `my-read-speed-down` | `C-c -` | 1段階遅く（倍率は-0.25、Apple音声は毎分語数の10%） |
+
+キーは読書ペイン（Kindle／EPUB／PDF／EWW／TEXT）で有効です。Orgバッファの読み上げ中は
+`M-x my-read-speed-up` / `M-x my-read-speed-down` を使ってください（Orgの`C-c -`はそのままです）。
+`repeat-mode`を有効にしていれば、続けて`+` / `-`だけで調整できます。続けて押した場合、
+読み上げの再開は押し終えて約0.5秒後の1回だけです。
+上限・下限では「上限です」「下限です」と表示し、値は変えません（範囲外の値から上げて遅くなることはありません）。
+1段階の基準は、そのバッファが実際に使っている速度です。
+範囲はIrodori 0.5〜3.0倍、Kokoro 0.5〜2.0倍、Apple音声は正の整数（毎分語数）です。
+変更すると同じ言語・同じエンジンの開いている読書バッファに反映され、そのエンジンで連続読み上げ中なら
+古い速度の先読みを捨てて現在の文から新しい速度で再開します（`my/read-speed-change-resume`を
+`nil`にすると停止のみ。`s`または`SPC`で再開）。1文だけの読み上げ（`SPC`・`j`）は停止のみです。
+PDFは読み上げていたページ・位置から再開します。他方の言語・他のエンジンの速度は変わりません。
+
+コマンドの変更は現在のEmacsセッション内で有効です。再起動後も使う値は設定ファイルに記述するか、
+`M-x customize-variable`で保存してください。
 
 ```elisp
-(setq my/read-japanese-macos-rate 540
-      kokoro-reader-speed 1.0)
+(setq my/read-japanese-irodori-speed 1.25
+      my/read-japanese-macos-rate 540)
+(setq-default kokoro-reader-speed 1.0)
 ```
 
 PDFとorg-noterをまだ導入していない環境では、次の設定も追加してください。
@@ -412,6 +459,22 @@ Kindleの正式な書名は、Kindle自身のローカル `BookData.sqlite` か�
 
 ```text
 M-x my-read
+```
+
+任意の `.org` を通常の Emacs バッファで開き、`M-x my-read-org-buffer` を実行すると、
+未保存の変更を含む現在のバッファを先頭から連続して読み上げます。Org の見出しは
+見出し本文、説明付きリンクは表示文字列を読み、設定行・プロパティ欄は飛ばします。
+日本語で直接開始する場合は `M-x my-read-org-buffer-japanese` を使います。
+通常の Org バッファでも `M-x my-read-use-japanese-speech` または
+`M-x my-read-set-speech-language` で言語を指定できます。音声は既存の言語別エンジン・
+声・速度設定を使用します。停止は `M-x english-reading-mode-stop`、読み上げ用
+モードの解除は `M-x english-reading-mode` です。通常の編集キーと元の読み取り専用
+状態は維持されます。再起動せず反映するには `M-:` で次を評価します。
+
+```elisp
+(progn
+  (load-file (expand-file-name "~/Sync/emacs.d/reader/my-read/speech/backend-selection/my-read-speech-settings.el"))
+  (load-file (expand-file-name "~/Sync/emacs.d/reader/my-read/document/text/reader-org-buffer.el")))
 ```
 
 左側は同じ1ペインの `DIRED` / `KINDLE` / `PDF` / `EPUB` / `TEXT` / `EWW` タブで
@@ -534,7 +597,7 @@ GitHubなどでサイト側の言語が英語でも、本文が日本語なら�
 | --- | --- |
 | `my-read-use-japanese-speech` | 日本語のmacOS音声に固定。設定済みの音声・速度を使用 |
 | `my-read-use-auto-speech` | 手動指定を解除し、本文から言語を自動判定 |
-| `my-read-set-speech-language` | `ja`（日本語）・`en`（Kokoro英語）・`auto`（自動判定）から選択 |
+| `my-read-set-speech-language` | `ja`（日本語）・`en`（英語）・`auto`（自動判定）から選択 |
 
 日本語READMEを読む手順:
 
@@ -555,7 +618,7 @@ Emacs Lispから指定する場合の引数はシンボルです。
 
 ```elisp
 (my-read-set-speech-language 'ja)  ; 日本語に固定
-(my-read-set-speech-language 'en)  ; Kokoro英語に固定
+(my-read-set-speech-language 'en)  ; 英語に固定
 (my-read-set-speech-language nil)  ; 自動判定に戻す
 ```
 
@@ -563,9 +626,10 @@ Emacs Lispから指定する場合の引数はシンボルです。
 
 | コマンド（`M-x`） | 動作 |
 | --- | --- |
-| `my-read-change-speed` | 現在の読み上げ言語の速度を変更（Kokoro/Irodoriは倍率、macOSは毎分語数） |
+| `my-read-change-speed` | 読み上げ中のエンジンの速度を変更（Kokoro/Irodoriは倍率、macOSは毎分語数） |
+| `my-read-speed-up` / `my-read-speed-down` | 読み上げ中のエンジンを1段階速く／遅く（読書ペインでは`C-c +` / `C-c -`） |
 | `my-read-set-japanese-speech-backend` | 日本語の音声エンジンを選択（kokoro / irodori / macos） |
-| `my-read-set-english-speech-backend` | 英語の音声エンジンを選択（kokoro / macos） |
+| `my-read-set-english-speech-backend` | 英語の音声エンジンを選択（kokoro / irodori / macos） |
 | `my-read-restart-japanese-speech` | 音声エンジンを再起動し、現在の再生・先読みを停止 |
 
 バックエンドの選択は現在のEmacsセッションに適用され、開いている同じ言語の本文にも反映されます。
@@ -611,7 +675,7 @@ TEXTタブには最後に開いたテキストファイルが表示されます�
 `M-x my-read-restart-japanese-speech`でも手動で再起動できます。再起動は現在の
 読み上げと先読みを停止します。音声検索結果はプロセス内で再利用されます。
 
-`M-x my-read-change-speed`で日本語の速度を変更し、`M-x my-read-end`で
+`C-c +` / `C-c -`または`M-x my-read-change-speed`で読み上げ中の音声の速度を変更し、`M-x my-read-end`で
 専用フレームとバックグラウンド処理を終了できます。
 
 読み上げ・単語登録のキーは、my-readフレームの読書ペインにカーソルがある場合だけ

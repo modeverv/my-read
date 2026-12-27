@@ -9,6 +9,9 @@
 
 (defvar my/read-speech-language-override)
 (defvar my/read-http-auto-language)
+(defvar my/read-irodori-voice)
+(defvar my/read-japanese-irodori-speed)
+(defvar my/read-english-irodori-speed)
 (declare-function my/read--configure-speech-language "my-read-speech-settings" (&optional detected-language))
 
 (defun reader-http-speech-transport--auto-language-p ()
@@ -44,8 +47,14 @@
     (reader-http-speech-transport--explicit-payload text)))
 
 (defun reader-http-speech-transport--explicit-payload (text)
-  "Capture the reader's explicit language, voice and exact speed for TEXT."
+  "Capture the reader's explicit language, voice and exact speed for TEXT.
+A buffer my-read never configured has no Irodori profile of its own; with
+Irodori it uses my-read's Irodori voice and speed, not the global Kokoro
+voice, which Irodori does not have."
   (let* ((backend (symbol-name kokoro-reader-backend))
+         (irodori-defaults (and (eq kokoro-reader-backend 'irodori)
+                                (not (local-variable-p 'kokoro-reader-voice))
+                                (boundp 'my/read-irodori-voice)))
          (language
           (cond ((and (boundp 'my/read-speech-language-override)
                       (memq my/read-speech-language-override '(ja en)))
@@ -53,20 +62,24 @@
                 ((and (boundp 'my/read-source-language)
                       (member my/read-source-language '("ja" "en")))
                  my/read-source-language)
-                ((or (eq kokoro-reader-backend 'irodori)
-                     (member kokoro-reader-lang-code '("j" "ja"))
+                ((or (member kokoro-reader-lang-code '("j" "ja"))
                      (and (eq kokoro-reader-backend 'macos)
                           (string-match-p "Kyoko" (or kokoro-reader-macos-voice "")))) "ja")
                 (t "en")))
-         (voice (if (eq kokoro-reader-backend 'macos)
-                    (replace-regexp-in-string " (.*)\\'" "" (or kokoro-reader-macos-voice
-                                                                (if (equal language "ja") "Kyoko" "Samantha")))
-                  kokoro-reader-voice))
+         (voice (cond ((eq kokoro-reader-backend 'macos)
+                       (replace-regexp-in-string " (.*)\\'" "" (or kokoro-reader-macos-voice
+                                                                   (if (equal language "ja") "Kyoko" "Samantha"))))
+                      (irodori-defaults my/read-irodori-voice)
+                      (t kokoro-reader-voice)))
          (payload `((text . ,(kokoro-reader--speech-text text))
                     (language . ,language) (backend . ,backend) (voice . ,voice)
                     (lang_code . ,(if (equal language "ja") "j"
                                     (if (member kokoro-reader-lang-code '("a" "b")) kokoro-reader-lang-code "b")))
-                    (speed . ,(if (eq kokoro-reader-backend 'macos) 1.0 kokoro-reader-speed)))))
+                    (speed . ,(cond ((eq kokoro-reader-backend 'macos) 1.0)
+                                    (irodori-defaults
+                                     (if (equal language "ja") my/read-japanese-irodori-speed
+                                       my/read-english-irodori-speed))
+                                    (t kokoro-reader-speed))))))
     (when (eq kokoro-reader-backend 'macos)
       (push `(rate . ,kokoro-reader-macos-rate) payload))
     (json-encode payload)))

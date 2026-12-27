@@ -116,9 +116,8 @@ breaks are deliberately excluded so page ranges remain intact."
   "Return the current one-based page number from the active PDF viewer."
   (max 1
        (cond
-        ((and (eq major-mode 'pdf-view-mode)
-              (fboundp 'pdf-view-current-page))
-         (pdf-view-current-page))
+        ((eq major-mode 'pdf-view-mode)
+         (image-mode-window-get 'page))
         ((fboundp 'doc-view-current-page) (doc-view-current-page))
         (t 1))))
 
@@ -524,8 +523,7 @@ state and timer prevents its completion hook from moving the PDF again."
 (defun reader-document-pdf--location (&optional window)
   "Capture PDF page, zoom and pixel scroll in WINDOW."
   (let ((record (list :type 'pdf
-                      :page (and (fboundp 'pdf-view-current-page)
-                                 (ignore-errors (pdf-view-current-page)))
+                      :page (ignore-errors (image-mode-window-get 'page))
                       :zoom (and (boundp 'pdf-view-display-size) pdf-view-display-size))))
     (when (and (window-live-p window)
                (eq (window-buffer window) (current-buffer)))

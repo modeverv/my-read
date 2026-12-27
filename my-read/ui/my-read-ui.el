@@ -97,6 +97,7 @@ Window filters keep shared notes and Lookup buffers unchanged elsewhere."
 
 (define-minor-mode my-read-workspace-keys-mode
   "Provide frame-scoped my-read navigation from every buffer."
+  :group 'my-read
   :global t
   :keymap my-read-workspace-keys-mode-map)
 
@@ -401,6 +402,7 @@ Dired buffer registry, including when the listing is reverted."
 
 (define-minor-mode my-read-center-tab-mode
   "Display the my-read center sources as a dedicated tab line."
+  :group 'my-read
   :init-value nil
   :lighter nil
   :keymap my-read-center-tab-mode-map

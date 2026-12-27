@@ -1,0 +1,3230 @@
+{
+  "configs": [
+    {
+      "config": "mlx-v3-8bit",
+      "engine": "mlx-audio 0.5.6 (mlx 0.32.2)",
+      "model": "mlx-community/Irodori-TTS-500M-v3-8bit",
+      "device": "gpu (Metal, MLX)",
+      "precision": "8bit (MLX affine quantized)",
+      "load_seconds": 1.7999359579989687,
+      "load_avg_before": "{ 31.57 49.88 55.02 }",
+      "keep_up_margin_3x": {
+        "reading": 2.856040928195804,
+        "long": 3.072858906053154
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 6.68154716596473,
+          "warm_seconds": [
+            2.4500758330104873,
+            2.4449857919826172,
+            2.4758172080037184
+          ],
+          "warm_median": 2.4500758330104873,
+          "audio_seconds": 8.8,
+          "rtfx_median": 3.5917255627092803
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 1.6038335420307703,
+          "warm_seconds": [
+            1.8496184169780463,
+            1.7103802500059828,
+            2.146877375023905
+          ],
+          "warm_median": 1.8496184169780463,
+          "audio_seconds": 4.4,
+          "rtfx_median": 2.378869046507891
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 2.2144013750366867,
+          "warm_seconds": [
+            2.0969302500016056,
+            1.667645875015296,
+            1.947279208980035
+          ],
+          "warm_median": 1.947279208980035,
+          "audio_seconds": 2.92,
+          "rtfx_median": 1.4995281552507644
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 5.3909587499802,
+          "warm_seconds": [
+            5.058654375025071,
+            4.979897999961395,
+            5.132186500006355
+          ],
+          "warm_median": 5.058654375025071,
+          "audio_seconds": 18.8,
+          "rtfx_median": 3.716403336985604
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 3.1084308340214193,
+          "warm_seconds": [
+            3.152472499990836,
+            3.283925416006241,
+            3.124373624974396
+          ],
+          "warm_median": 3.152472499990836,
+          "audio_seconds": 9.4,
+          "rtfx_median": 2.9817865183684633
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 2.8270539169898257,
+          "warm_seconds": [
+            2.142036166973412,
+            2.5205369999748655,
+            2.1988480410072953
+          ],
+          "warm_median": 2.1988480410072953,
+          "audio_seconds": 6.28,
+          "rtfx_median": 2.856040928195804
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 7.467616999987513,
+          "warm_seconds": [
+            6.69518091599457,
+            6.871101957978681,
+            7.248810417018831
+          ],
+          "warm_median": 6.871101957978681,
+          "audio_seconds": 27.28,
+          "rtfx_median": 3.970251084445434
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 4.395140042004641,
+          "warm_seconds": [
+            4.149577374977525,
+            3.9011957499897107,
+            3.7735620419844054
+          ],
+          "warm_median": 3.9011957499897107,
+          "audio_seconds": 13.64,
+          "rtfx_median": 3.496363903307332
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 3.1238274589995854,
+          "warm_seconds": [
+            3.02439991600113,
+            2.7415191670297645,
+            2.954902999976184
+          ],
+          "warm_median": 2.954902999976184,
+          "audio_seconds": 9.08,
+          "rtfx_median": 3.072858906053154
+        }
+      ]
+    },
+    {
+      "config": "mlx-v5mf-8bit",
+      "engine": "mlx-audio",
+      "model": "mlx-community/Irodori-TTS-v5-Small-MF-8bit",
+      "device": "mlx-gpu (Metal)",
+      "precision": "8bit (MLX affine quant), MeanFlow",
+      "load_seconds": 2.9666,
+      "load_avg_before": "{ 23.89 38.42 48.89 }",
+      "keep_up_margin_3x": {
+        "reading": 10.16398286305215,
+        "long": 10.9868635327326
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 4.0178,
+          "warm_seconds": [
+            0.6747,
+            0.6654,
+            0.6603
+          ],
+          "warm_median": 0.6654,
+          "audio_seconds": 9.36,
+          "rtfx_median": 14.066
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.3491,
+          "warm_seconds": [
+            0.3955,
+            0.4362,
+            0.5095
+          ],
+          "warm_median": 0.4362,
+          "audio_seconds": 4.68,
+          "rtfx_median": 10.728
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.4485,
+          "warm_seconds": [
+            0.3382,
+            0.3384,
+            0.3293
+          ],
+          "warm_median": 0.3382,
+          "audio_seconds": 3.12,
+          "rtfx_median": 9.225
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 1.7343,
+          "warm_seconds": [
+            1.7757,
+            1.8221,
+            1.8263
+          ],
+          "warm_median": 1.8221,
+          "audio_seconds": 20.64,
+          "rtfx_median": 11.328
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 0.9426,
+          "warm_seconds": [
+            0.9081,
+            0.9653,
+            0.9487
+          ],
+          "warm_median": 0.9487,
+          "audio_seconds": 10.32,
+          "rtfx_median": 10.878
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.6546,
+          "warm_seconds": [
+            0.686,
+            0.6765,
+            0.6769
+          ],
+          "warm_median": 0.6769,
+          "audio_seconds": 6.88,
+          "rtfx_median": 10.165
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 2.6628,
+          "warm_seconds": [
+            2.6804,
+            2.6215,
+            2.6603
+          ],
+          "warm_median": 2.6603,
+          "audio_seconds": 30.32,
+          "rtfx_median": 11.397
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 1.3766,
+          "warm_seconds": [
+            1.3999,
+            1.3653,
+            1.3777
+          ],
+          "warm_median": 1.3777,
+          "audio_seconds": 15.16,
+          "rtfx_median": 11.004
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 0.9739,
+          "warm_seconds": [
+            0.9211,
+            0.9309,
+            0.9069
+          ],
+          "warm_median": 0.9211,
+          "audio_seconds": 10.12,
+          "rtfx_median": 10.986
+        }
+      ]
+    },
+    {
+      "config": "mlx-v5mf-fp16",
+      "engine": "mlx-audio",
+      "model": "mlx-community/Irodori-TTS-v5-Small-MF-fp16",
+      "device": "mlx-gpu (Metal)",
+      "precision": "fp16, MeanFlow",
+      "load_seconds": 2.0929,
+      "load_avg_before": "{ 36.97 38.19 46.75 }",
+      "keep_up_margin_3x": {
+        "reading": 13.540641605983074,
+        "long": 12.245885769603097
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 1.4427,
+          "warm_seconds": [
+            0.5939,
+            0.5917,
+            0.5927
+          ],
+          "warm_median": 0.5927,
+          "audio_seconds": 9.36,
+          "rtfx_median": 15.792
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.3115,
+          "warm_seconds": [
+            0.3319,
+            0.3377,
+            0.3366
+          ],
+          "warm_median": 0.3366,
+          "audio_seconds": 4.68,
+          "rtfx_median": 13.905
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.2435,
+          "warm_seconds": [
+            0.2399,
+            0.2426,
+            0.2467
+          ],
+          "warm_median": 0.2426,
+          "audio_seconds": 3.12,
+          "rtfx_median": 12.859
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 1.3677,
+          "warm_seconds": [
+            1.3979,
+            1.4326,
+            1.4214
+          ],
+          "warm_median": 1.4214,
+          "audio_seconds": 20.64,
+          "rtfx_median": 14.521
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 0.7185,
+          "warm_seconds": [
+            0.7215,
+            0.7295,
+            0.7268
+          ],
+          "warm_median": 0.7268,
+          "audio_seconds": 10.32,
+          "rtfx_median": 14.199
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.4874,
+          "warm_seconds": [
+            0.5081,
+            0.5137,
+            0.5011
+          ],
+          "warm_median": 0.5081,
+          "audio_seconds": 6.88,
+          "rtfx_median": 13.541
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 2.2866,
+          "warm_seconds": [
+            2.2716,
+            2.2038,
+            2.2005
+          ],
+          "warm_median": 2.2038,
+          "audio_seconds": 30.32,
+          "rtfx_median": 13.758
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 1.2095,
+          "warm_seconds": [
+            1.1936,
+            1.1713,
+            1.2457
+          ],
+          "warm_median": 1.1936,
+          "audio_seconds": 15.16,
+          "rtfx_median": 12.701
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 0.8696,
+          "warm_seconds": [
+            0.8264,
+            0.8403,
+            0.8099
+          ],
+          "warm_median": 0.8264,
+          "audio_seconds": 10.12,
+          "rtfx_median": 12.246
+        }
+      ]
+    },
+    {
+      "config": "mlx-v5rf-8bit",
+      "engine": "mlx-audio",
+      "model": "mlx-community/Irodori-TTS-v5-Small-8bit",
+      "device": "mlx-gpu (Metal)",
+      "precision": "8bit (MLX affine quant), RF+CFG",
+      "load_seconds": 2.8712,
+      "load_avg_before": "{ 19.88 30.36 42.19 }",
+      "keep_up_margin_3x": {
+        "reading": 3.0356512530885986,
+        "long": 2.0957587806494367
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 2.931,
+          "warm_seconds": [
+            1.8343,
+            1.9064,
+            2.1895
+          ],
+          "warm_median": 1.9064,
+          "audio_seconds": 9.36,
+          "rtfx_median": 4.91
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 1.2711,
+          "warm_seconds": [
+            1.2773,
+            1.2831,
+            1.3502
+          ],
+          "warm_median": 1.2831,
+          "audio_seconds": 4.68,
+          "rtfx_median": 3.648
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 1.0584,
+          "warm_seconds": [
+            1.0251,
+            1.0775,
+            1.4154
+          ],
+          "warm_median": 1.0775,
+          "audio_seconds": 3.12,
+          "rtfx_median": 2.896
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 4.7,
+          "warm_seconds": [
+            5.3171,
+            5.2742,
+            5.2292
+          ],
+          "warm_median": 5.2742,
+          "audio_seconds": 20.64,
+          "rtfx_median": 3.913
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 2.7074,
+          "warm_seconds": [
+            2.8729,
+            3.0571,
+            2.9048
+          ],
+          "warm_median": 2.9048,
+          "audio_seconds": 10.32,
+          "rtfx_median": 3.553
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 2.1463,
+          "warm_seconds": [
+            2.2453,
+            2.3216,
+            2.2664
+          ],
+          "warm_median": 2.2664,
+          "audio_seconds": 6.88,
+          "rtfx_median": 3.036
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 7.501,
+          "warm_seconds": [
+            7.5837,
+            7.9389,
+            7.9645
+          ],
+          "warm_median": 7.9389,
+          "audio_seconds": 30.32,
+          "rtfx_median": 3.819
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 4.0287,
+          "warm_seconds": [
+            4.2236,
+            4.4368,
+            4.6526
+          ],
+          "warm_median": 4.4368,
+          "audio_seconds": 15.16,
+          "rtfx_median": 3.417
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 3.9012,
+          "warm_seconds": [
+            4.8288,
+            4.204,
+            5.6853
+          ],
+          "warm_median": 4.8288,
+          "audio_seconds": 10.12,
+          "rtfx_median": 2.096
+        }
+      ]
+    },
+    {
+      "config": "speechcpp-v5mf-q8-metal",
+      "engine": "speech.cpp 0.18.1 (macos-arm64-metal release)",
+      "model": "irodori-tts-v5-mf:q8_0 (Irodori-TTS-v5-Small-MF)",
+      "device": "gpu (MTL0)",
+      "precision": "Q8_0 weights, F32 codec",
+      "load_seconds": 1.808,
+      "load_avg_before": "{ 38.55 31.59 39.21 }",
+      "keep_up_margin_3x": {
+        "reading": 13.453265545561205,
+        "long": 15.32613653641478
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 0.5484,
+          "warm_seconds": [
+            0.6059,
+            0.6701,
+            0.7262
+          ],
+          "warm_median": 0.6701,
+          "audio_seconds": 9.32,
+          "rtfx_median": 13.908,
+          "length_control": "default"
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.6224,
+          "warm_seconds": [
+            0.4153,
+            0.4291,
+            0.4316
+          ],
+          "warm_median": 0.4291,
+          "audio_seconds": 4.68,
+          "rtfx_median": 10.905,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.2342,
+          "warm_seconds": [
+            0.224,
+            0.2236,
+            0.2267
+          ],
+          "warm_median": 0.224,
+          "audio_seconds": 3.107,
+          "rtfx_median": 13.868,
+          "length_control": "seconds=3.107 (speed=3 refused: the predicted length of 1.35205 s, times the duration scale and over the speed, is 0.44 s, outside the 0.5 to 60 s that Irodori-TTS speaks; ask for a length within them)"
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 1.2453,
+          "warm_seconds": [
+            1.3014,
+            1.2814,
+            1.2759
+          ],
+          "warm_median": 1.2814,
+          "audio_seconds": 20.6,
+          "rtfx_median": 16.076,
+          "length_control": "default"
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 0.7387,
+          "warm_seconds": [
+            0.7126,
+            0.708,
+            0.7051
+          ],
+          "warm_median": 0.708,
+          "audio_seconds": 10.28,
+          "rtfx_median": 14.52,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.5118,
+          "warm_seconds": [
+            0.5125,
+            0.5114,
+            0.5053
+          ],
+          "warm_median": 0.5114,
+          "audio_seconds": 6.88,
+          "rtfx_median": 13.452,
+          "length_control": "speed=3"
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 1.7197,
+          "warm_seconds": [
+            1.7563,
+            1.7215,
+            1.7387
+          ],
+          "warm_median": 1.7387,
+          "audio_seconds": 30.28,
+          "rtfx_median": 17.415,
+          "length_control": "default"
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 0.9844,
+          "warm_seconds": [
+            0.9501,
+            0.9354,
+            0.9066
+          ],
+          "warm_median": 0.9354,
+          "audio_seconds": 15.16,
+          "rtfx_median": 16.206,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 0.6787,
+          "warm_seconds": [
+            0.6591,
+            0.6571,
+            0.6577
+          ],
+          "warm_median": 0.6577,
+          "audio_seconds": 10.08,
+          "rtfx_median": 15.327,
+          "length_control": "speed=3"
+        }
+      ]
+    },
+    {
+      "config": "speechcpp-v5mf-q6k-metal",
+      "engine": "speech.cpp 0.18.1 (macos-arm64-metal release)",
+      "model": "irodori-tts-v5-mf:q6_k (Irodori-TTS-v5-Small-MF)",
+      "device": "gpu (MTL0)",
+      "precision": "Q6_K weights, F32 codec",
+      "load_seconds": 0.77,
+      "load_avg_before": "{ 18.76 27.40 36.44 }",
+      "keep_up_margin_3x": {
+        "reading": 14.480016739903746,
+        "long": 15.478739675741815
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 0.5023,
+          "warm_seconds": [
+            0.5033,
+            0.5098,
+            0.5041
+          ],
+          "warm_median": 0.5041,
+          "audio_seconds": 9.36,
+          "rtfx_median": 18.569,
+          "length_control": "default"
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.3273,
+          "warm_seconds": [
+            0.3317,
+            0.3406,
+            0.3547
+          ],
+          "warm_median": 0.3406,
+          "audio_seconds": 4.68,
+          "rtfx_median": 13.74,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.1998,
+          "warm_seconds": [
+            0.2061,
+            0.2083,
+            0.2158
+          ],
+          "warm_median": 0.2083,
+          "audio_seconds": 3.12,
+          "rtfx_median": 14.976,
+          "length_control": "seconds=3.120 (speed=3 refused: the predicted length of 1.34868 s, times the duration scale and over the speed, is 0.44 s, outside the 0.5 to 60 s that Irodori-TTS speaks; ask for a length within them)"
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 1.2813,
+          "warm_seconds": [
+            1.2822,
+            1.2035,
+            1.1623
+          ],
+          "warm_median": 1.2035,
+          "audio_seconds": 20.76,
+          "rtfx_median": 17.249,
+          "length_control": "default"
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 0.6935,
+          "warm_seconds": [
+            0.6757,
+            0.6766,
+            0.6614
+          ],
+          "warm_median": 0.6757,
+          "audio_seconds": 10.4,
+          "rtfx_median": 15.392,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.4811,
+          "warm_seconds": [
+            0.4803,
+            0.4779,
+            0.4727
+          ],
+          "warm_median": 0.4779,
+          "audio_seconds": 6.92,
+          "rtfx_median": 14.479,
+          "length_control": "speed=3"
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 1.5893,
+          "warm_seconds": [
+            1.6581,
+            1.7218,
+            1.725
+          ],
+          "warm_median": 1.7218,
+          "audio_seconds": 30.44,
+          "rtfx_median": 17.68,
+          "length_control": "default"
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 0.9503,
+          "warm_seconds": [
+            0.9528,
+            0.9833,
+            0.9239
+          ],
+          "warm_median": 0.9528,
+          "audio_seconds": 15.24,
+          "rtfx_median": 15.995,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 0.6659,
+          "warm_seconds": [
+            0.6538,
+            0.6356,
+            0.6731
+          ],
+          "warm_median": 0.6538,
+          "audio_seconds": 10.12,
+          "rtfx_median": 15.48,
+          "length_control": "speed=3"
+        }
+      ]
+    },
+    {
+      "config": "speechcpp-v5rf-q8-metal",
+      "engine": "speech.cpp 0.18.1 (macos-arm64-metal release)",
+      "model": "irodori-tts-v5:q8_0 (Irodori-TTS-v5-Small)",
+      "device": "gpu (MTL0)",
+      "precision": "Q8_0 weights, F32 codec",
+      "load_seconds": 0.777,
+      "load_avg_before": "{ 17.09 26.01 35.57 }",
+      "keep_up_margin_3x": {
+        "reading": 2.7044025157232703,
+        "long": 3.329369797859691
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 2.3133,
+          "warm_seconds": [
+            2.3635,
+            3.6023,
+            3.1615
+          ],
+          "warm_median": 3.1615,
+          "audio_seconds": 9.32,
+          "rtfx_median": 2.948,
+          "length_control": "default"
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 2.1159,
+          "warm_seconds": [
+            1.9807,
+            1.9353,
+            1.9334
+          ],
+          "warm_median": 1.9353,
+          "audio_seconds": 4.68,
+          "rtfx_median": 2.418,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 1.0212,
+          "warm_seconds": [
+            1.011,
+            1.0125,
+            1.0111
+          ],
+          "warm_median": 1.0111,
+          "audio_seconds": 3.107,
+          "rtfx_median": 3.073,
+          "length_control": "seconds=3.107 (speed=3 refused: the predicted length of 1.35205 s, times the duration scale and over the speed, is 0.44 s, outside the 0.5 to 60 s that Irodori-TTS speaks; ask for a length within them)"
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 5.2201,
+          "warm_seconds": [
+            5.1024,
+            4.9901,
+            5.1964
+          ],
+          "warm_median": 5.1024,
+          "audio_seconds": 20.6,
+          "rtfx_median": 4.037,
+          "length_control": "default"
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 3.1879,
+          "warm_seconds": [
+            3.2587,
+            3.3613,
+            3.3284
+          ],
+          "warm_median": 3.3284,
+          "audio_seconds": 10.28,
+          "rtfx_median": 3.089,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 2.6883,
+          "warm_seconds": [
+            2.5446,
+            2.5297,
+            2.544
+          ],
+          "warm_median": 2.544,
+          "audio_seconds": 6.88,
+          "rtfx_median": 2.704,
+          "length_control": "speed=3"
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 7.5169,
+          "warm_seconds": [
+            7.4713,
+            7.6705,
+            7.7462
+          ],
+          "warm_median": 7.6705,
+          "audio_seconds": 30.28,
+          "rtfx_median": 3.948,
+          "length_control": "default"
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 4.3193,
+          "warm_seconds": [
+            4.0775,
+            4.3127,
+            4.2743
+          ],
+          "warm_median": 4.2743,
+          "audio_seconds": 15.16,
+          "rtfx_median": 3.547,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 3.0892,
+          "warm_seconds": [
+            2.9629,
+            3.1347,
+            3.0276
+          ],
+          "warm_median": 3.0276,
+          "audio_seconds": 10.08,
+          "rtfx_median": 3.329,
+          "length_control": "speed=3"
+        }
+      ]
+    },
+    {
+      "config": "ane-v5mf",
+      "engine": "irodori-ane 0.4.0",
+      "model": "irodori-tts-v5-mf (Q8_0 GGUF + coreml-v4.2)",
+      "device": "Core ML (CPU+ANE, OS-assigned) + CPU (text/cond)",
+      "precision": "Core ML W8A16 DiT+codec (coreml-v4.2); GGUF Q8_0 for CPU parts",
+      "load_seconds": 3.351854458,
+      "load_avg_before": "{ 19.28 24.86 33.52 }",
+      "keep_up_margin_3x": {
+        "reading": 21.29882046048773,
+        "long": 24.475863704909635
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 0.366521042,
+          "warm_seconds": [
+            0.35503541699999985,
+            0.3493942909999994,
+            0.37635383300000047
+          ],
+          "warm_median": 0.35503541699999985,
+          "audio_seconds": 9.32,
+          "rtfx_median": 26.250902174078043
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.24433554099999988,
+          "warm_seconds": [
+            0.24602374999999999,
+            0.27217395899999985,
+            0.26154674999999994
+          ],
+          "warm_median": 0.26154674999999994,
+          "audio_seconds": 4.68,
+          "rtfx_median": 17.89355057938973
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.20202070800000005,
+          "warm_seconds": [
+            0.20090170799999996,
+            0.2178874999999998,
+            0.203795167
+          ],
+          "warm_median": 0.203795167,
+          "audio_seconds": 3.12,
+          "rtfx_median": 15.309489650458689
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 1.787974750000001,
+          "warm_seconds": [
+            1.795729208000001,
+            1.688528917000001,
+            1.7583987909999994
+          ],
+          "warm_median": 1.7583987909999994,
+          "audio_seconds": 20.6,
+          "rtfx_median": 11.715203687261866
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 7.299813374999999,
+          "warm_seconds": [
+            0.5157560419999996,
+            0.5099037919999994,
+            0.5141331250000007
+          ],
+          "warm_median": 0.5141331250000007,
+          "audio_seconds": 10.28,
+          "rtfx_median": 19.99482138016294
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.3347249579999989,
+          "warm_seconds": [
+            0.35704808399999877,
+            0.3230225830000002,
+            0.31781908299999984
+          ],
+          "warm_median": 0.3230225830000002,
+          "audio_seconds": 6.88,
+          "rtfx_median": 21.29882046048773
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 3.3626141250000003,
+          "warm_seconds": [
+            2.2189078339999995,
+            2.1075524590000008,
+            2.1214845409999974
+          ],
+          "warm_median": 2.1214845409999974,
+          "audio_seconds": 30.28,
+          "rtfx_median": 14.273024108734262
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 0.6623018749999972,
+          "warm_seconds": [
+            0.6275673750000053,
+            0.6529021249999971,
+            0.6360629579999966
+          ],
+          "warm_median": 0.6360629579999966,
+          "audio_seconds": 15.12,
+          "rtfx_median": 23.771231777971387
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 0.4432240419999971,
+          "warm_seconds": [
+            0.5383919169999984,
+            0.4067972499999968,
+            0.41183429200000177
+          ],
+          "warm_median": 0.41183429200000177,
+          "audio_seconds": 10.08,
+          "rtfx_median": 24.475863704909635
+        }
+      ]
+    },
+    {
+      "config": "ane-v5rf",
+      "engine": "irodori-ane 0.4.0",
+      "model": "irodori-tts-v5 (Q8_0 GGUF + coreml-v4.2)",
+      "device": "Core ML (CPU+ANE, OS-assigned) + CPU (text/cond)",
+      "precision": "Core ML W8A16 DiT+codec (coreml-v4.2); GGUF Q8_0 for CPU parts",
+      "load_seconds": 26.094080583000004,
+      "load_avg_before": "{ 15.39 23.03 32.40 }",
+      "keep_up_margin_3x": {
+        "reading": 3.5685470197260836,
+        "long": 4.900633736682303
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 2.0662558749999995,
+          "warm_seconds": [
+            2.0538327080000016,
+            2.0926830839999973,
+            2.0840782089999976
+          ],
+          "warm_median": 2.0840782089999976,
+          "audio_seconds": 9.32,
+          "rtfx_median": 4.4720010793030704
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 1.9444136669999992,
+          "warm_seconds": [
+            1.9735836250000034,
+            2.0300257090000002,
+            2.0063392500000035
+          ],
+          "warm_median": 2.0063392500000035,
+          "audio_seconds": 4.68,
+          "rtfx_median": 2.3326065120841313
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 1.975944209000005,
+          "warm_seconds": [
+            1.961289083000004,
+            1.9430275409999993,
+            1.9527922500000017
+          ],
+          "warm_median": 1.9527922500000017,
+          "audio_seconds": 3.12,
+          "rtfx_median": 1.5977121990319234
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 30.375868915999995,
+          "warm_seconds": [
+            17.663043875,
+            17.822863959000003,
+            19.456897249999997
+          ],
+          "warm_median": 17.822863959000003,
+          "audio_seconds": 20.6,
+          "rtfx_median": 1.1558187307824694
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 11.871044291999993,
+          "warm_seconds": [
+            4.155101375000015,
+            4.169665000000009,
+            4.193076791999999
+          ],
+          "warm_median": 4.169665000000009,
+          "audio_seconds": 10.28,
+          "rtfx_median": 2.46542587953708
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 1.9369880840000064,
+          "warm_seconds": [
+            1.920754833999979,
+            1.9353291250000098,
+            1.927955541000017
+          ],
+          "warm_median": 1.927955541000017,
+          "audio_seconds": 6.88,
+          "rtfx_median": 3.5685470197260836
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 30.02278074999998,
+          "warm_seconds": [
+            28.050228207999993,
+            31.360202334000007,
+            27.84489979199998
+          ],
+          "warm_median": 28.050228207999993,
+          "audio_seconds": 30.28,
+          "rtfx_median": 1.0794921087794955
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 4.264558915999999,
+          "warm_seconds": [
+            4.260682540999994,
+            4.291837917000009,
+            4.338310000000035
+          ],
+          "warm_median": 4.291837917000009,
+          "audio_seconds": 15.12,
+          "rtfx_median": 3.5229662192296547
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 2.0566243750000126,
+          "warm_seconds": [
+            2.06095716599998,
+            2.031825749999996,
+            2.05687683299999
+          ],
+          "warm_median": 2.05687683299999,
+          "audio_seconds": 10.08,
+          "rtfx_median": 4.900633736682303
+        }
+      ]
+    },
+    {
+      "config": "ane-v5mf-cpu",
+      "engine": "irodori-ane 0.4.0",
+      "model": "irodori-tts-v5-mf (Q8_0 GGUF + coreml-v4.2)",
+      "device": "CPU only (Accelerate)",
+      "precision": "GGUF Q8_0 weights, Accelerate CPU path",
+      "load_seconds": 1.087103208,
+      "load_avg_before": "{ 16.80 21.54 28.87 }",
+      "keep_up_margin_3x": {
+        "reading": 6.743762232148122,
+        "long": 7.128066984736631
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 1.3873909160000002,
+          "warm_seconds": [
+            1.3572918749999996,
+            1.3559491249999995,
+            1.3857750409999996
+          ],
+          "warm_median": 1.3572918749999996,
+          "audio_seconds": 9.32,
+          "rtfx_median": 6.866614448716127
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.7725925839999999,
+          "warm_seconds": [
+            0.7913309580000005,
+            0.7701412919999999,
+            0.7665647080000006
+          ],
+          "warm_median": 0.7701412919999999,
+          "audio_seconds": 4.68,
+          "rtfx_median": 6.0768070075120715
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.627260875000001,
+          "warm_seconds": [
+            0.5810369579999985,
+            0.5935369160000015,
+            0.6140865000000009
+          ],
+          "warm_median": 0.5935369160000015,
+          "audio_seconds": 3.12,
+          "rtfx_median": 5.256623330232744
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 2.8429418749999993,
+          "warm_seconds": [
+            2.7510602919999982,
+            2.7592936250000015,
+            2.753818209000002
+          ],
+          "warm_median": 2.753818209000002,
+          "audio_seconds": 20.6,
+          "rtfx_median": 7.480522836502163
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 1.479558292,
+          "warm_seconds": [
+            1.4349496250000016,
+            1.436906999999998,
+            1.4428951669999996
+          ],
+          "warm_median": 1.436906999999998,
+          "audio_seconds": 10.28,
+          "rtfx_median": 7.154255633802337
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 1.0180094169999983,
+          "warm_seconds": [
+            1.018983875,
+            1.020202042000001,
+            1.0228005410000023
+          ],
+          "warm_median": 1.020202042000001,
+          "audio_seconds": 6.88,
+          "rtfx_median": 6.743762232148122
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 3.6056911669999963,
+          "warm_seconds": [
+            3.4927060830000016,
+            3.5358853749999994,
+            3.490404749999996
+          ],
+          "warm_median": 3.4927060830000016,
+          "audio_seconds": 30.28,
+          "rtfx_median": 8.669495594656937
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 2.0588957920000013,
+          "warm_seconds": [
+            1.9763362500000028,
+            1.9691746250000008,
+            1.9738350419999975
+          ],
+          "warm_median": 1.9738350419999975,
+          "audio_seconds": 15.12,
+          "rtfx_median": 7.660214596595463
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 1.4437432920000006,
+          "warm_seconds": [
+            1.4307920000000038,
+            1.4141281249999977,
+            1.4117560830000002
+          ],
+          "warm_median": 1.4141281249999977,
+          "audio_seconds": 10.08,
+          "rtfx_median": 7.128066984736631
+        }
+      ]
+    },
+    {
+      "config": "torch-v5mf-mps",
+      "engine": "official-pytorch (Aratako/Irodori-TTS)",
+      "model": "Aratako/Irodori-TTS-v5-Small-MF",
+      "device": "model=mps codec=mps",
+      "precision": "fp32",
+      "load_seconds": 9.225358124997001,
+      "load_avg_before": "{ 13.65 19.74 27.65 }",
+      "keep_up_margin_3x": {
+        "reading": 9.527213207895908,
+        "long": 9.52593341432135
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 1.913691124995239,
+          "warm_seconds": [
+            0.7660514590097591,
+            0.7551855839556083,
+            0.7672967920079827
+          ],
+          "warm_median": 0.7660514590097591,
+          "audio_seconds": 9.36,
+          "rtfx_median": 12.21850032385456
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 1.3124737089965492,
+          "warm_seconds": [
+            0.5229918340337463,
+            0.4934453750029206,
+            0.48984858399489895
+          ],
+          "warm_median": 0.4934453750029206,
+          "audio_seconds": 4.68,
+          "rtfx_median": 9.484332485581204
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.5212243749992922,
+          "warm_seconds": [
+            0.3827254169736989,
+            0.38135241699637845,
+            0.3985764170065522
+          ],
+          "warm_median": 0.3827254169736989,
+          "audio_seconds": 3.12,
+          "rtfx_median": 8.15205852976942
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 3.86333233298501,
+          "warm_seconds": [
+            2.073701124987565,
+            2.1141374169965275,
+            2.172664584009908
+          ],
+          "warm_median": 2.1141374169965275,
+          "audio_seconds": 20.64,
+          "rtfx_median": 9.762846934199029
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 2.022015041031409,
+          "warm_seconds": [
+            1.04786387499189,
+            1.0275449589826167,
+            1.0839264580281451
+          ],
+          "warm_median": 1.04786387499189,
+          "audio_seconds": 10.32,
+          "rtfx_median": 9.848607482608246
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 1.6906542079523206,
+          "warm_seconds": [
+            0.7221419159905054,
+            0.7068867920315824,
+            0.7567418749677017
+          ],
+          "warm_median": 0.7221419159905054,
+          "audio_seconds": 6.88,
+          "rtfx_median": 9.527213207895908
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 4.09717304201331,
+          "warm_seconds": [
+            2.896988832973875,
+            2.9913571249926463,
+            2.8092144170077518
+          ],
+          "warm_median": 2.896988832973875,
+          "audio_seconds": 30.32,
+          "rtfx_median": 10.466039652930007
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 2.358576540951617,
+          "warm_seconds": [
+            1.4457509579951875,
+            1.3695928339730017,
+            1.4026663749828003
+          ],
+          "warm_median": 1.4026663749828003,
+          "audio_seconds": 15.16,
+          "rtfx_median": 10.80798703839029
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 2.193088666012045,
+          "warm_seconds": [
+            1.062363083998207,
+            1.0457383330212906,
+            1.1884331660112366
+          ],
+          "warm_median": 1.062363083998207,
+          "audio_seconds": 10.12,
+          "rtfx_median": 9.52593341432135
+        }
+      ]
+    },
+    {
+      "config": "torch-v5mf-mps-nowm",
+      "engine": "official-pytorch (Aratako/Irodori-TTS)",
+      "model": "Aratako/Irodori-TTS-v5-Small-MF",
+      "device": "model=mps codec=mps",
+      "precision": "fp32",
+      "load_seconds": 6.926708374987356,
+      "load_avg_before": "{ 11.01 17.41 26.09 }",
+      "keep_up_margin_3x": {
+        "reading": 7.264355218720533,
+        "long": 9.829074540584733
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 1.9591026249690913,
+          "warm_seconds": [
+            0.8365617499803193,
+            0.8240963330026716,
+            0.7691420830087736
+          ],
+          "warm_median": 0.8240963330026716,
+          "audio_seconds": 9.36,
+          "rtfx_median": 11.357895460954145
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.6118850419879891,
+          "warm_seconds": [
+            0.529427166969981,
+            0.5382680000038818,
+            0.5668430830119178
+          ],
+          "warm_median": 0.5382680000038818,
+          "audio_seconds": 4.68,
+          "rtfx_median": 8.694553642360775
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.5476804999634624,
+          "warm_seconds": [
+            0.4113962080446072,
+            0.4187892909976654,
+            0.42265050002606586
+          ],
+          "warm_median": 0.4187892909976654,
+          "audio_seconds": 3.12,
+          "rtfx_median": 7.450047236325805
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 2.265862083004322,
+          "warm_seconds": [
+            2.9178391249733977,
+            2.5137377500068396,
+            2.31664570805151
+          ],
+          "warm_median": 2.5137377500068396,
+          "audio_seconds": 20.64,
+          "rtfx_median": 8.210880391140183
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 1.418158249987755,
+          "warm_seconds": [
+            1.1888704159646295,
+            1.3012140420032665,
+            1.2741127090412192
+          ],
+          "warm_median": 1.2741127090412192,
+          "audio_seconds": 10.32,
+          "rtfx_median": 8.099754383398222
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.9450085830176249,
+          "warm_seconds": [
+            0.8223076249705628,
+            0.9470902499742806,
+            1.073321667034179
+          ],
+          "warm_median": 0.9470902499742806,
+          "audio_seconds": 6.88,
+          "rtfx_median": 7.264355218720533
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 3.576265499985311,
+          "warm_seconds": [
+            3.1637976670172065,
+            3.463728040980641,
+            3.1419732499634847
+          ],
+          "warm_median": 3.1637976670172065,
+          "audio_seconds": 30.32,
+          "rtfx_median": 9.583419419038059
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 1.6315559579525143,
+          "warm_seconds": [
+            1.5588292080210522,
+            1.563380874984432,
+            1.5737127920147032
+          ],
+          "warm_median": 1.563380874984432,
+          "audio_seconds": 15.16,
+          "rtfx_median": 9.696933257003646
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 1.2286253750207834,
+          "warm_seconds": [
+            1.0565077080391347,
+            1.029598458961118,
+            0.9815578749985434
+          ],
+          "warm_median": 1.029598458961118,
+          "audio_seconds": 10.12,
+          "rtfx_median": 9.829074540584733
+        }
+      ]
+    },
+    {
+      "config": "torch-v5mf-cpu",
+      "engine": "official-pytorch (Aratako/Irodori-TTS)",
+      "model": "Aratako/Irodori-TTS-v5-Small-MF",
+      "device": "model=cpu codec=cpu",
+      "precision": "fp32",
+      "load_seconds": 4.266925457981415,
+      "load_avg_before": "{ 18.46 19.59 26.06 }",
+      "keep_up_margin_3x": {
+        "reading": 4.088992239838172,
+        "long": 4.5591000379307705
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 3.3214727910235524,
+          "warm_seconds": [
+            1.9271571660065092,
+            1.9967347090132535,
+            1.964818166976329
+          ],
+          "warm_median": 1.964818166976329,
+          "audio_seconds": 9.36,
+          "rtfx_median": 4.763799601061386
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 1.3295961249968968,
+          "warm_seconds": [
+            1.3213130419608206,
+            1.3123027919791639,
+            1.3377761250012554
+          ],
+          "warm_median": 1.3213130419608206,
+          "audio_seconds": 4.68,
+          "rtfx_median": 3.5419312845462483
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 1.046964124951046,
+          "warm_seconds": [
+            1.0610334579832852,
+            1.014549250015989,
+            1.0262077079969458
+          ],
+          "warm_median": 1.0262077079969458,
+          "audio_seconds": 3.12,
+          "rtfx_median": 3.0403201765945864
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 4.203306625015102,
+          "warm_seconds": [
+            3.9553542499779724,
+            4.074962957995012,
+            3.978586915996857
+          ],
+          "warm_median": 3.978586915996857,
+          "audio_seconds": 20.64,
+          "rtfx_median": 5.187771546981156
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 2.3590550840017386,
+          "warm_seconds": [
+            2.235030999989249,
+            2.2795106670237146,
+            2.2264464999898337
+          ],
+          "warm_median": 2.235030999989249,
+          "audio_seconds": 10.32,
+          "rtfx_median": 4.61738562017692
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 1.667222165968269,
+          "warm_seconds": [
+            1.6825661670300178,
+            1.755954499996733,
+            1.6181679999572225
+          ],
+          "warm_median": 1.6825661670300178,
+          "audio_seconds": 6.88,
+          "rtfx_median": 4.088992239838172
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 5.772709458018653,
+          "warm_seconds": [
+            6.00012024998432,
+            5.976835500041489,
+            5.945015709032305
+          ],
+          "warm_median": 5.976835500041489,
+          "audio_seconds": 30.32,
+          "rtfx_median": 5.072918603797868
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 3.0654485420091078,
+          "warm_seconds": [
+            3.1413843329646625,
+            3.100304750027135,
+            3.103218791016843
+          ],
+          "warm_median": 3.103218791016843,
+          "audio_seconds": 15.16,
+          "rtfx_median": 4.885250129280271
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 2.2551444999990053,
+          "warm_seconds": [
+            2.2197363330051303,
+            2.2298432079842314,
+            2.1977255000383593
+          ],
+          "warm_median": 2.2197363330051303,
+          "audio_seconds": 10.12,
+          "rtfx_median": 4.5591000379307705
+        }
+      ]
+    },
+    {
+      "config": "torch-v5mf-cpu-nowm",
+      "engine": "official-pytorch (Aratako/Irodori-TTS)",
+      "model": "Aratako/Irodori-TTS-v5-Small-MF",
+      "device": "model=cpu codec=cpu",
+      "precision": "fp32",
+      "load_seconds": 3.984910542028956,
+      "load_avg_before": "{ 11.93 16.91 24.25 }",
+      "keep_up_margin_3x": {
+        "reading": 5.057771996354525,
+        "long": 5.660465876978397
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 2.7461659589898773,
+          "warm_seconds": [
+            1.4361295420094393,
+            1.4876214999821968,
+            1.464757958019618
+          ],
+          "warm_median": 1.464757958019618,
+          "audio_seconds": 9.36,
+          "rtfx_median": 6.390134253071345
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 1.0284835830098018,
+          "warm_seconds": [
+            1.0101608749828301,
+            1.0416529169888236,
+            1.0028112499858253
+          ],
+          "warm_median": 1.0101608749828301,
+          "audio_seconds": 4.68,
+          "rtfx_median": 4.632925423962343
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.7696569999679923,
+          "warm_seconds": [
+            0.8109711250290275,
+            0.7801632919581607,
+            0.7720773339970037
+          ],
+          "warm_median": 0.7801632919581607,
+          "audio_seconds": 3.12,
+          "rtfx_median": 3.999162780613526
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 2.959921834000852,
+          "warm_seconds": [
+            3.0798102500266396,
+            2.866081624990329,
+            2.888124916004017
+          ],
+          "warm_median": 2.888124916004017,
+          "audio_seconds": 20.64,
+          "rtfx_median": 7.14650529332274
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 1.6461185420048423,
+          "warm_seconds": [
+            1.7511064169812016,
+            1.7743137500365265,
+            1.787439625011757
+          ],
+          "warm_median": 1.7743137500365265,
+          "audio_seconds": 10.32,
+          "rtfx_median": 5.816333216032142
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 1.3547242089989595,
+          "warm_seconds": [
+            1.319512166955974,
+            1.370603666990064,
+            1.3602827499853447
+          ],
+          "warm_median": 1.3602827499853447,
+          "audio_seconds": 6.88,
+          "rtfx_median": 5.057771996354525
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 4.291257374978159,
+          "warm_seconds": [
+            4.1798079580185,
+            4.249404083006084,
+            4.351778000011109
+          ],
+          "warm_median": 4.249404083006084,
+          "audio_seconds": 30.32,
+          "rtfx_median": 7.135118103089701
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 2.5111097500193864,
+          "warm_seconds": [
+            2.5956531660049222,
+            2.3823845839942805,
+            2.457295417028945
+          ],
+          "warm_median": 2.457295417028945,
+          "audio_seconds": 15.16,
+          "rtfx_median": 6.169384395112567
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 1.780722290975973,
+          "warm_seconds": [
+            1.8529972080141306,
+            1.7671850409824401,
+            1.7878387079690583
+          ],
+          "warm_median": 1.7878387079690583,
+          "audio_seconds": 10.12,
+          "rtfx_median": 5.660465876978397
+        }
+      ]
+    },
+    {
+      "config": "speechcpp-v5mf-q8-cpu",
+      "engine": "speech.cpp 0.18.1 (macos-arm64-metal release)",
+      "model": "irodori-tts-v5-mf:q8_0 (Irodori-TTS-v5-Small-MF)",
+      "device": "cpu (CPU), threads=12",
+      "precision": "Q8_0 weights, F32 codec",
+      "load_seconds": 5.733,
+      "load_avg_before": "{ 10.21 14.78 22.67 }",
+      "keep_up_margin_3x": {
+        "reading": 1.1903518847238175,
+        "long": 1.1264971726256734
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 5.9942,
+          "warm_seconds": [
+            6.7535,
+            7.197,
+            7.3912
+          ],
+          "warm_median": 7.197,
+          "audio_seconds": 9.36,
+          "rtfx_median": 1.301,
+          "length_control": "default"
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 3.9908,
+          "warm_seconds": [
+            4.8115,
+            4.1911,
+            4.0944
+          ],
+          "warm_median": 4.1911,
+          "audio_seconds": 4.68,
+          "rtfx_median": 1.117,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 2.4036,
+          "warm_seconds": [
+            2.4318,
+            2.3397,
+            2.3829
+          ],
+          "warm_median": 2.3829,
+          "audio_seconds": 3.12,
+          "rtfx_median": 1.309,
+          "length_control": "seconds=3.120 (speed=3 refused: the predicted length of 1.34587 s, times the duration scale and over the speed, is 0.44 s, outside the 0.5 to 60 s that Irodori-TTS speaks; ask for a length within them)"
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 14.1915,
+          "warm_seconds": [
+            14.5404,
+            13.2122,
+            14.4469
+          ],
+          "warm_median": 14.4469,
+          "audio_seconds": 20.6,
+          "rtfx_median": 1.426,
+          "length_control": "default"
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 9.0627,
+          "warm_seconds": [
+            9.8667,
+            8.1025,
+            7.0245
+          ],
+          "warm_median": 8.1025,
+          "audio_seconds": 10.32,
+          "rtfx_median": 1.274,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 4.8679,
+          "warm_seconds": [
+            5.7462,
+            5.6193,
+            6.589
+          ],
+          "warm_median": 5.7462,
+          "audio_seconds": 6.84,
+          "rtfx_median": 1.19,
+          "length_control": "speed=3"
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 20.2302,
+          "warm_seconds": [
+            21.6639,
+            21.1593,
+            21.368
+          ],
+          "warm_median": 21.368,
+          "audio_seconds": 30.36,
+          "rtfx_median": 1.421,
+          "length_control": "default"
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 12.4402,
+          "warm_seconds": [
+            12.6643,
+            11.7393,
+            14.5645
+          ],
+          "warm_median": 12.6643,
+          "audio_seconds": 15.16,
+          "rtfx_median": 1.197,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 8.9909,
+          "warm_seconds": [
+            9.2146,
+            8.9836,
+            8.5996
+          ],
+          "warm_median": 8.9836,
+          "audio_seconds": 10.12,
+          "rtfx_median": 1.126,
+          "length_control": "speed=3"
+        }
+      ]
+    },
+    {
+      "config": "mlx-v3-8bit-rerun",
+      "engine": "mlx-audio 0.5.6 (mlx 0.32.2)",
+      "model": "mlx-community/Irodori-TTS-500M-v3-8bit",
+      "device": "gpu (Metal, MLX)",
+      "precision": "8bit (MLX affine quantized)",
+      "load_seconds": 1.159651792026125,
+      "load_avg_before": "{ 19.99 28.86 27.27 }",
+      "keep_up_margin_3x": {
+        "reading": 4.069122600407898,
+        "long": 4.498328051259986
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 4.0975575420306996,
+          "warm_seconds": [
+            1.684272458020132,
+            1.694056417036336,
+            1.776230083021801
+          ],
+          "warm_median": 1.694056417036336,
+          "audio_seconds": 8.8,
+          "rtfx_median": 5.1946321925896335
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 1.0770209999755025,
+          "warm_seconds": [
+            1.135329874989111,
+            1.1822179590235464,
+            1.1776747499825433
+          ],
+          "warm_median": 1.1776747499825433,
+          "audio_seconds": 4.4,
+          "rtfx_median": 3.736175883931639
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.9064885000116192,
+          "warm_seconds": [
+            0.9365577080170624,
+            0.9093849170021713,
+            0.9324893750017509
+          ],
+          "warm_median": 0.9324893750017509,
+          "audio_seconds": 2.92,
+          "rtfx_median": 3.1314029717437983
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 3.880534666997846,
+          "warm_seconds": [
+            3.7944172919960693,
+            3.8119352910434827,
+            3.718623834021855
+          ],
+          "warm_median": 3.7944172919960693,
+          "audio_seconds": 18.8,
+          "rtfx_median": 4.954647460535417
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 2.1156210000044666,
+          "warm_seconds": [
+            2.1056505829910748,
+            2.1481681669829413,
+            2.2154257079819217
+          ],
+          "warm_median": 2.1481681669829413,
+          "audio_seconds": 9.4,
+          "rtfx_median": 4.375821290193547
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 1.523768667015247,
+          "warm_seconds": [
+            1.516026958997827,
+            1.5600662910146639,
+            1.5433302499586716
+          ],
+          "warm_median": 1.5433302499586716,
+          "audio_seconds": 6.28,
+          "rtfx_median": 4.069122600407898
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 5.414168082992546,
+          "warm_seconds": [
+            5.5511314580217,
+            5.24360920896288,
+            5.249052833998576
+          ],
+          "warm_median": 5.249052833998576,
+          "audio_seconds": 27.28,
+          "rtfx_median": 5.197128103437071
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 2.7722821250208654,
+          "warm_seconds": [
+            2.798252417007461,
+            2.7940409160219133,
+            2.7542522919829935
+          ],
+          "warm_median": 2.7940409160219133,
+          "audio_seconds": 13.64,
+          "rtfx_median": 4.8818182732342725
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 2.017463750031311,
+          "warm_seconds": [
+            2.0185277499840595,
+            2.0329061250085942,
+            2.000496082997415
+          ],
+          "warm_median": 2.0185277499840595,
+          "audio_seconds": 9.08,
+          "rtfx_median": 4.498328051259986
+        }
+      ]
+    }
+  ],
+  "failed": [],
+  "pass2": [
+    {
+      "config": "mlx-v3-8bit",
+      "engine": "mlx-audio 0.5.6 (mlx 0.32.2)",
+      "model": "mlx-community/Irodori-TTS-500M-v3-8bit",
+      "device": "gpu (Metal, MLX)",
+      "precision": "8bit (MLX affine quantized)",
+      "load_seconds": 0.4977762500056997,
+      "load_avg_before": "{ 5.99 20.86 24.30 }",
+      "keep_up_margin_3x": {
+        "reading": 4.141402747064046,
+        "long": 4.501431732956185
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 3.2796272909617983,
+          "warm_seconds": [
+            1.654113625001628,
+            1.6815101250540465,
+            1.7698164170142263
+          ],
+          "warm_median": 1.6815101250540465,
+          "audio_seconds": 8.8,
+          "rtfx_median": 5.23339102684092
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 1.0622067080112174,
+          "warm_seconds": [
+            1.0769667080021463,
+            1.1099407919682562,
+            1.125899875012692
+          ],
+          "warm_median": 1.1099407919682562,
+          "audio_seconds": 4.4,
+          "rtfx_median": 3.964175415336783
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.8810541669954546,
+          "warm_seconds": [
+            0.9030070840381086,
+            0.9049978750408627,
+            0.8984167079906911
+          ],
+          "warm_median": 0.9030070840381086,
+          "audio_seconds": 2.92,
+          "rtfx_median": 3.2336401913285218
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 3.626874957990367,
+          "warm_seconds": [
+            3.6784752079984173,
+            3.6749934579711407,
+            3.651502458960749
+          ],
+          "warm_median": 3.6749934579711407,
+          "audio_seconds": 18.8,
+          "rtfx_median": 5.115655365106131
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 2.083039541961625,
+          "warm_seconds": [
+            2.1099687080131844,
+            2.2899438749882393,
+            2.029501041979529
+          ],
+          "warm_median": 2.1099687080131844,
+          "audio_seconds": 9.4,
+          "rtfx_median": 4.455042373046067
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 1.499991917051375,
+          "warm_seconds": [
+            1.5239504160126671,
+            1.5163944159867242,
+            1.5137695840094239
+          ],
+          "warm_median": 1.5163944159867242,
+          "audio_seconds": 6.28,
+          "rtfx_median": 4.141402747064046
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 5.167703583021648,
+          "warm_seconds": [
+            5.646801666007377,
+            5.8150925419759005,
+            5.245512125024106
+          ],
+          "warm_median": 5.646801666007377,
+          "audio_seconds": 27.28,
+          "rtfx_median": 4.8310533313433295
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 2.802888583042659,
+          "warm_seconds": [
+            2.8536922919447534,
+            2.7810332920053042,
+            2.8114278750144877
+          ],
+          "warm_median": 2.8114278750144877,
+          "audio_seconds": 13.64,
+          "rtfx_median": 4.851627218048306
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 1.9553605840192176,
+          "warm_seconds": [
+            2.036268333962653,
+            1.9814574590418488,
+            2.0171359999803826
+          ],
+          "warm_median": 2.0171359999803826,
+          "audio_seconds": 9.08,
+          "rtfx_median": 4.501431732956185
+        }
+      ]
+    },
+    {
+      "config": "mlx-v5mf-8bit",
+      "engine": "mlx-audio",
+      "model": "mlx-community/Irodori-TTS-v5-Small-MF-8bit",
+      "device": "mlx-gpu (Metal)",
+      "precision": "8bit (MLX affine quant), MeanFlow",
+      "load_seconds": 2.5797,
+      "load_avg_before": "{ 4.57 16.36 22.20 }",
+      "keep_up_margin_3x": {
+        "reading": 14.821197759586385,
+        "long": 14.814814814814813
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 1.4848,
+          "warm_seconds": [
+            0.5696,
+            0.5689,
+            0.5722
+          ],
+          "warm_median": 0.5696,
+          "audio_seconds": 9.36,
+          "rtfx_median": 16.433
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.3067,
+          "warm_seconds": [
+            0.3214,
+            0.3197,
+            0.3206
+          ],
+          "warm_median": 0.3206,
+          "audio_seconds": 4.68,
+          "rtfx_median": 14.598
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.2245,
+          "warm_seconds": [
+            0.2271,
+            0.2282,
+            0.227
+          ],
+          "warm_median": 0.2271,
+          "audio_seconds": 3.12,
+          "rtfx_median": 13.738
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 1.303,
+          "warm_seconds": [
+            1.2978,
+            1.296,
+            1.3058
+          ],
+          "warm_median": 1.2978,
+          "audio_seconds": 20.64,
+          "rtfx_median": 15.904
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 0.667,
+          "warm_seconds": [
+            0.687,
+            0.6827,
+            0.6802
+          ],
+          "warm_median": 0.6827,
+          "audio_seconds": 10.32,
+          "rtfx_median": 15.115
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.4671,
+          "warm_seconds": [
+            0.4642,
+            0.4684,
+            0.464
+          ],
+          "warm_median": 0.4642,
+          "audio_seconds": 6.88,
+          "rtfx_median": 14.82
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 1.9508,
+          "warm_seconds": [
+            1.9668,
+            1.9624,
+            1.9578
+          ],
+          "warm_median": 1.9624,
+          "audio_seconds": 30.32,
+          "rtfx_median": 15.45
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 1.0263,
+          "warm_seconds": [
+            1.0458,
+            1.0434,
+            1.0163
+          ],
+          "warm_median": 1.0434,
+          "audio_seconds": 15.16,
+          "rtfx_median": 14.529
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 0.6821,
+          "warm_seconds": [
+            0.6795,
+            0.6879,
+            0.6831
+          ],
+          "warm_median": 0.6831,
+          "audio_seconds": 10.12,
+          "rtfx_median": 14.816
+        }
+      ]
+    },
+    {
+      "config": "mlx-v5mf-fp16",
+      "engine": "mlx-audio",
+      "model": "mlx-community/Irodori-TTS-v5-Small-MF-fp16",
+      "device": "mlx-gpu (Metal)",
+      "precision": "fp16, MeanFlow",
+      "load_seconds": 1.949,
+      "load_avg_before": "{ 3.89 14.70 21.32 }",
+      "keep_up_margin_3x": {
+        "reading": 14.27682091720274,
+        "long": 14.559056250899149
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 1.182,
+          "warm_seconds": [
+            0.6227,
+            0.6056,
+            0.5935
+          ],
+          "warm_median": 0.6056,
+          "audio_seconds": 9.36,
+          "rtfx_median": 15.456
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.3143,
+          "warm_seconds": [
+            0.3509,
+            0.3336,
+            0.3343
+          ],
+          "warm_median": 0.3343,
+          "audio_seconds": 4.68,
+          "rtfx_median": 13.999
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.2377,
+          "warm_seconds": [
+            0.2392,
+            0.2446,
+            0.2424
+          ],
+          "warm_median": 0.2424,
+          "audio_seconds": 3.12,
+          "rtfx_median": 12.869
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 1.3421,
+          "warm_seconds": [
+            1.3444,
+            1.3187,
+            1.3386
+          ],
+          "warm_median": 1.3386,
+          "audio_seconds": 20.64,
+          "rtfx_median": 15.42
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 0.6764,
+          "warm_seconds": [
+            0.679,
+            0.6785,
+            0.6873
+          ],
+          "warm_median": 0.679,
+          "audio_seconds": 10.32,
+          "rtfx_median": 15.198
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.4803,
+          "warm_seconds": [
+            0.4806,
+            0.4877,
+            0.4819
+          ],
+          "warm_median": 0.4819,
+          "audio_seconds": 6.88,
+          "rtfx_median": 14.276
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 2.0135,
+          "warm_seconds": [
+            1.9799,
+            1.9682,
+            1.9954
+          ],
+          "warm_median": 1.9799,
+          "audio_seconds": 30.32,
+          "rtfx_median": 15.314
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 1.0301,
+          "warm_seconds": [
+            1.0341,
+            1.0295,
+            1.0266
+          ],
+          "warm_median": 1.0295,
+          "audio_seconds": 15.16,
+          "rtfx_median": 14.725
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 0.6975,
+          "warm_seconds": [
+            0.6951,
+            0.6914,
+            0.6988
+          ],
+          "warm_median": 0.6951,
+          "audio_seconds": 10.12,
+          "rtfx_median": 14.559
+        }
+      ]
+    },
+    {
+      "config": "speechcpp-v5mf-q8-metal",
+      "engine": "speech.cpp 0.18.1 (macos-arm64-metal release)",
+      "model": "irodori-tts-v5-mf:q8_0 (Irodori-TTS-v5-Small-MF)",
+      "device": "gpu (MTL0)",
+      "precision": "Q8_0 weights, F32 codec",
+      "load_seconds": 0.679,
+      "load_avg_before": "{ 3.14 13.16 20.45 }",
+      "keep_up_margin_3x": {
+        "reading": 17.48856126080325,
+        "long": 16.179775280898877
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 0.4872,
+          "warm_seconds": [
+            0.4867,
+            0.4867,
+            0.4861
+          ],
+          "warm_median": 0.4867,
+          "audio_seconds": 9.32,
+          "rtfx_median": 19.151,
+          "length_control": "default"
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.317,
+          "warm_seconds": [
+            0.3164,
+            0.3151,
+            0.3161
+          ],
+          "warm_median": 0.3161,
+          "audio_seconds": 4.68,
+          "rtfx_median": 14.804,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.1694,
+          "warm_seconds": [
+            0.1702,
+            0.1694,
+            0.1701
+          ],
+          "warm_median": 0.1701,
+          "audio_seconds": 3.107,
+          "rtfx_median": 18.266,
+          "length_control": "seconds=3.107 (speed=3 refused: the predicted length of 1.35205 s, times the duration scale and over the speed, is 0.44 s, outside the 0.5 to 60 s that Irodori-TTS speaks; ask for a length within them)"
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 0.9086,
+          "warm_seconds": [
+            0.9101,
+            0.9088,
+            0.9134
+          ],
+          "warm_median": 0.9101,
+          "audio_seconds": 20.6,
+          "rtfx_median": 22.634,
+          "length_control": "default"
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 0.5309,
+          "warm_seconds": [
+            0.5333,
+            0.5329,
+            0.5364
+          ],
+          "warm_median": 0.5333,
+          "audio_seconds": 10.28,
+          "rtfx_median": 19.275,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.3937,
+          "warm_seconds": [
+            0.3923,
+            0.3934,
+            0.3945
+          ],
+          "warm_median": 0.3934,
+          "audio_seconds": 6.88,
+          "rtfx_median": 17.489,
+          "length_control": "speed=3"
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 1.4011,
+          "warm_seconds": [
+            1.363,
+            1.378,
+            1.4137
+          ],
+          "warm_median": 1.378,
+          "audio_seconds": 30.28,
+          "rtfx_median": 21.974,
+          "length_control": "default"
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 0.7438,
+          "warm_seconds": [
+            0.7507,
+            0.759,
+            0.7718
+          ],
+          "warm_median": 0.759,
+          "audio_seconds": 15.16,
+          "rtfx_median": 19.974,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 0.5747,
+          "warm_seconds": [
+            0.5962,
+            0.623,
+            0.6244
+          ],
+          "warm_median": 0.623,
+          "audio_seconds": 10.08,
+          "rtfx_median": 16.18,
+          "length_control": "speed=3"
+        }
+      ]
+    },
+    {
+      "config": "speechcpp-v5mf-q6k-metal",
+      "engine": "speech.cpp 0.18.1 (macos-arm64-metal release)",
+      "model": "irodori-tts-v5-mf:q6_k (Irodori-TTS-v5-Small-MF)",
+      "device": "gpu (MTL0)",
+      "precision": "Q6_K weights, F32 codec",
+      "load_seconds": 0.846,
+      "load_avg_before": "{ 4.05 12.38 19.91 }",
+      "keep_up_margin_3x": {
+        "reading": 11.80081855388813,
+        "long": 15.51909216377856
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 0.5066,
+          "warm_seconds": [
+            0.505,
+            0.5041,
+            0.5033
+          ],
+          "warm_median": 0.5041,
+          "audio_seconds": 9.36,
+          "rtfx_median": 18.567,
+          "length_control": "default"
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.3266,
+          "warm_seconds": [
+            0.3279,
+            0.3283,
+            0.3281
+          ],
+          "warm_median": 0.3281,
+          "audio_seconds": 4.68,
+          "rtfx_median": 14.264,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.1768,
+          "warm_seconds": [
+            0.1777,
+            0.1777,
+            0.1777
+          ],
+          "warm_median": 0.1777,
+          "audio_seconds": 3.12,
+          "rtfx_median": 17.557,
+          "length_control": "seconds=3.120 (speed=3 refused: the predicted length of 1.34868 s, times the duration scale and over the speed, is 0.44 s, outside the 0.5 to 60 s that Irodori-TTS speaks; ask for a length within them)"
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 1.0201,
+          "warm_seconds": [
+            1.024,
+            1.0721,
+            1.1097
+          ],
+          "warm_median": 1.0721,
+          "audio_seconds": 20.76,
+          "rtfx_median": 19.363,
+          "length_control": "default"
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 0.6517,
+          "warm_seconds": [
+            0.66,
+            0.7597,
+            0.9587
+          ],
+          "warm_median": 0.7597,
+          "audio_seconds": 10.4,
+          "rtfx_median": 13.69,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.698,
+          "warm_seconds": [
+            0.6313,
+            0.5864,
+            0.5522
+          ],
+          "warm_median": 0.5864,
+          "audio_seconds": 6.92,
+          "rtfx_median": 11.802,
+          "length_control": "speed=3"
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 1.8281,
+          "warm_seconds": [
+            1.8083,
+            1.7502,
+            1.7071
+          ],
+          "warm_median": 1.7502,
+          "audio_seconds": 30.44,
+          "rtfx_median": 17.392,
+          "length_control": "default"
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 0.9252,
+          "warm_seconds": [
+            0.9107,
+            0.9259,
+            0.9137
+          ],
+          "warm_median": 0.9137,
+          "audio_seconds": 15.24,
+          "rtfx_median": 16.679,
+          "length_control": "speed=2"
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 0.6477,
+          "warm_seconds": [
+            0.6451,
+            0.6521,
+            0.6655
+          ],
+          "warm_median": 0.6521,
+          "audio_seconds": 10.12,
+          "rtfx_median": 15.518,
+          "length_control": "speed=3"
+        }
+      ]
+    },
+    {
+      "config": "ane-v5mf",
+      "engine": "irodori-ane 0.4.0",
+      "model": "irodori-tts-v5-mf (Q8_0 GGUF + coreml-v4.2)",
+      "device": "Core ML (CPU+ANE, OS-assigned) + CPU (text/cond)",
+      "precision": "Core ML W8A16 DiT+codec (coreml-v4.2); GGUF Q8_0 for CPU parts",
+      "load_seconds": 3.5428865419999997,
+      "load_avg_before": "{ 13.93 13.85 20.14 }",
+      "keep_up_margin_3x": {
+        "reading": 21.83812120015697,
+        "long": 25.707528175718753
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 0.39366870799999987,
+          "warm_seconds": [
+            0.3955128339999998,
+            0.4103764590000001,
+            0.3963559590000001
+          ],
+          "warm_median": 0.3963559590000001,
+          "audio_seconds": 9.32,
+          "rtfx_median": 23.514216926406796
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.2867510829999995,
+          "warm_seconds": [
+            0.3073327499999996,
+            0.30715125000000043,
+            0.2948858750000003
+          ],
+          "warm_median": 0.30715125000000043,
+          "audio_seconds": 4.68,
+          "rtfx_median": 15.236792948099652
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.253445417,
+          "warm_seconds": [
+            0.25461312499999966,
+            0.24081329100000026,
+            0.24990549999999967
+          ],
+          "warm_median": 0.24990549999999967,
+          "audio_seconds": 3.12,
+          "rtfx_median": 12.48471922386664
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 1.9020238340000004,
+          "warm_seconds": [
+            1.7515684169999997,
+            1.685961708999999,
+            1.6710195419999998
+          ],
+          "warm_median": 1.685961708999999,
+          "audio_seconds": 20.6,
+          "rtfx_median": 12.218545587383808
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 0.7062583750000009,
+          "warm_seconds": [
+            0.5026606660000006,
+            0.502719707999999,
+            0.5029161250000023
+          ],
+          "warm_median": 0.502719707999999,
+          "audio_seconds": 10.28,
+          "rtfx_median": 20.448770629855673
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.314307417000002,
+          "warm_seconds": [
+            0.3178166669999989,
+            0.3150454170000003,
+            0.31481541700000193
+          ],
+          "warm_median": 0.3150454170000003,
+          "audio_seconds": 6.88,
+          "rtfx_median": 21.83812120015697
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 1.9394622500000018,
+          "warm_seconds": [
+            1.9448325000000004,
+            1.960059667000003,
+            1.940438125
+          ],
+          "warm_median": 1.9448325000000004,
+          "audio_seconds": 30.28,
+          "rtfx_median": 15.569464208357273
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 0.6189275839999979,
+          "warm_seconds": [
+            0.6158838330000016,
+            0.6144644590000006,
+            0.6132767910000005
+          ],
+          "warm_median": 0.6144644590000006,
+          "audio_seconds": 15.12,
+          "rtfx_median": 24.606793409348327
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 0.40427291600000004,
+          "warm_seconds": [
+            0.39198329199999904,
+            0.3921030419999987,
+            0.3982356249999981
+          ],
+          "warm_median": 0.3921030419999987,
+          "audio_seconds": 10.08,
+          "rtfx_median": 25.707528175718753
+        }
+      ]
+    },
+    {
+      "config": "torch-v5mf-mps",
+      "engine": "official-pytorch (Aratako/Irodori-TTS)",
+      "model": "Aratako/Irodori-TTS-v5-Small-MF",
+      "device": "model=mps codec=mps",
+      "precision": "fp32",
+      "load_seconds": 17.033406000002287,
+      "load_avg_before": "{ 11.92 13.46 19.71 }",
+      "keep_up_margin_3x": {
+        "reading": 9.033903073315445,
+        "long": 10.686028229403117
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 2.2214205829659477,
+          "warm_seconds": [
+            0.9913077090168372,
+            1.0957516669877805,
+            1.0850073340116069
+          ],
+          "warm_median": 1.0850073340116069,
+          "audio_seconds": 9.36,
+          "rtfx_median": 8.626669798989461
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 0.8258808749960735,
+          "warm_seconds": [
+            0.6099297080072574,
+            0.63511162501527,
+            0.6304571249638684
+          ],
+          "warm_median": 0.6304571249638684,
+          "audio_seconds": 4.68,
+          "rtfx_median": 7.423185201163697
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.6883821659721434,
+          "warm_seconds": [
+            0.4709219580399804,
+            0.48244100000010803,
+            0.4981237920001149
+          ],
+          "warm_median": 0.48244100000010803,
+          "audio_seconds": 3.12,
+          "rtfx_median": 6.467112040641864
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 2.2907296249759383,
+          "warm_seconds": [
+            2.1105108340270817,
+            2.070723792014178,
+            2.068200500041712
+          ],
+          "warm_median": 2.070723792014178,
+          "audio_seconds": 20.64,
+          "rtfx_median": 9.967529266625958
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 1.2876602499745786,
+          "warm_seconds": [
+            1.0517255829763599,
+            1.080931375036016,
+            1.1098518750513904
+          ],
+          "warm_median": 1.080931375036016,
+          "audio_seconds": 10.32,
+          "rtfx_median": 9.54732209494441
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 0.9617692079627886,
+          "warm_seconds": [
+            0.7546854169922881,
+            0.7661120419506915,
+            0.7615755830192938
+          ],
+          "warm_median": 0.7615755830192938,
+          "audio_seconds": 6.88,
+          "rtfx_median": 9.033903073315445
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 2.9916887499857694,
+          "warm_seconds": [
+            2.68796787498286,
+            2.7065174999879673,
+            2.686023042013403
+          ],
+          "warm_median": 2.68796787498286,
+          "audio_seconds": 30.32,
+          "rtfx_median": 11.279896713867288
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 1.511176165950019,
+          "warm_seconds": [
+            1.3815602079848759,
+            1.3836247909930535,
+            1.383673208008986
+          ],
+          "warm_median": 1.3836247909930535,
+          "audio_seconds": 15.16,
+          "rtfx_median": 10.956727646603804
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 1.0490540830069222,
+          "warm_seconds": [
+            0.916374291991815,
+            0.950994584010914,
+            0.9470309999887832
+          ],
+          "warm_median": 0.9470309999887832,
+          "audio_seconds": 10.12,
+          "rtfx_median": 10.686028229403117
+        }
+      ]
+    },
+    {
+      "config": "mlx-v3-8bit-rerun",
+      "engine": "mlx-audio 0.5.6 (mlx 0.32.2)",
+      "model": "mlx-community/Irodori-TTS-500M-v3-8bit",
+      "device": "gpu (Metal, MLX)",
+      "precision": "8bit (MLX affine quantized)",
+      "load_seconds": 0.5128293340094388,
+      "load_avg_before": "{ 12.14 13.31 19.13 }",
+      "keep_up_margin_3x": {
+        "reading": 3.6057135926059884,
+        "long": 4.059930475939763
+      },
+      "rows": [
+        {
+          "text_id": "short",
+          "speed": 1.0,
+          "first_seconds": 3.775613042002078,
+          "warm_seconds": [
+            1.84128629200859,
+            1.82618024997646,
+            1.7659559579915367
+          ],
+          "warm_median": 1.82618024997646,
+          "audio_seconds": 8.8,
+          "rtfx_median": 4.8188014299866815
+        },
+        {
+          "text_id": "short",
+          "speed": 2.0,
+          "first_seconds": 1.075107874989044,
+          "warm_seconds": [
+            1.0897128749638796,
+            1.1359963339637034,
+            1.1603538749623112
+          ],
+          "warm_median": 1.1359963339637034,
+          "audio_seconds": 4.4,
+          "rtfx_median": 3.8732519361638946
+        },
+        {
+          "text_id": "short",
+          "speed": 3.0,
+          "first_seconds": 0.8859869170119055,
+          "warm_seconds": [
+            0.9162889589788392,
+            0.9046414169715717,
+            0.9065940419677645
+          ],
+          "warm_median": 0.9065940419677645,
+          "audio_seconds": 2.92,
+          "rtfx_median": 3.220846227559728
+        },
+        {
+          "text_id": "reading",
+          "speed": 1.0,
+          "first_seconds": 3.648910625022836,
+          "warm_seconds": [
+            3.533315665961709,
+            3.5892785839969292,
+            3.94074183300836
+          ],
+          "warm_median": 3.5892785839969292,
+          "audio_seconds": 18.8,
+          "rtfx_median": 5.237821350457785
+        },
+        {
+          "text_id": "reading",
+          "speed": 2.0,
+          "first_seconds": 2.0731228329823352,
+          "warm_seconds": [
+            2.067403041990474,
+            2.126682083006017,
+            2.244026959000621
+          ],
+          "warm_median": 2.126682083006017,
+          "audio_seconds": 9.4,
+          "rtfx_median": 4.420030654846781
+        },
+        {
+          "text_id": "reading",
+          "speed": 3.0,
+          "first_seconds": 1.6492541250190698,
+          "warm_seconds": [
+            1.7416802080115303,
+            1.7625838330131955,
+            1.7082387499976903
+          ],
+          "warm_median": 1.7416802080115303,
+          "audio_seconds": 6.28,
+          "rtfx_median": 3.6057135926059884
+        },
+        {
+          "text_id": "long",
+          "speed": 1.0,
+          "first_seconds": 5.796753250004258,
+          "warm_seconds": [
+            5.802742290950846,
+            5.79972320899833,
+            5.762009416997898
+          ],
+          "warm_median": 5.79972320899833,
+          "audio_seconds": 27.28,
+          "rtfx_median": 4.703672747291595
+        },
+        {
+          "text_id": "long",
+          "speed": 2.0,
+          "first_seconds": 3.1227912919712253,
+          "warm_seconds": [
+            3.0240281249862164,
+            2.990278417011723,
+            3.0454964169766754
+          ],
+          "warm_median": 3.0240281249862164,
+          "audio_seconds": 13.64,
+          "rtfx_median": 4.510540059895168
+        },
+        {
+          "text_id": "long",
+          "speed": 3.0,
+          "first_seconds": 2.1416485409718007,
+          "warm_seconds": [
+            2.251063458970748,
+            2.1422553750453517,
+            2.236491499992553
+          ],
+          "warm_median": 2.236491499992553,
+          "audio_seconds": 9.08,
+          "rtfx_median": 4.059930475939763
+        }
+      ]
+    }
+  ],
+  "notes": "main pass under decaying background load (1-min loadavg 32->10); pass2 = fast configs re-run at loadavg 3-14"
+}
