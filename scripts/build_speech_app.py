@@ -26,7 +26,8 @@ def build():
                                check=True, stdout=subprocess.DEVNULL)
         subprocess.run(["/usr/bin/iconutil", "-c", "icns", str(iconset), "-o",
                         str(resources / "SpeechServer.icns")], check=True)
-    subprocess.run(["/usr/bin/clang", "-fobjc-arc", "-O2", "-Wall", "-Wextra",
+    # Universal: the app is shared between Intel and Apple Silicon Macs by file sync.
+    subprocess.run(["/usr/bin/clang", "-arch", "arm64", "-arch", "x86_64", "-fobjc-arc", "-O2", "-Wall", "-Wextra",
                     "-Wno-unused-parameter", "-framework", "Cocoa",
                     str(ROOT / "speech-http-app/main.m"), "-o", str(binary)], check=True)
     with (contents / "Info.plist").open("wb") as stream:
