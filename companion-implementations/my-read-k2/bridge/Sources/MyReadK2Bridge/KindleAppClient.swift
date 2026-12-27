@@ -98,7 +98,7 @@ final class KindleAppClient {
                               start: positions.start, end: positions.end)
         // Without this, consecutive picture pages look like an unmoved page.
         // Without screen access the text alone identifies the page, as before.
-        if ImagePlaceholder.isImageOnly(text),
+        if ImagePlaceholder.isImageOnly(text), (try? closeToolbar()) != nil,
            let geometry = geometry(of: pageElement),
            let snapshot = try? PageSnapshot.capture(geometry) {
             let pixels = snapshot.pixelBytes(of: snapshot.pictureRects(geometry, text: text))
@@ -109,6 +109,7 @@ final class KindleAppClient {
 
     /// Cut the pictures of PAGE, which must be the displayed page.
     func pageImages(_ page: KindlePage) throws -> [PageImage] {
+        try closeToolbar()
         guard let appElement,
               let pageElement = findPageElement(in: appElement, depth: 0),
               let geometry = geometry(of: pageElement)
@@ -152,23 +153,71 @@ final class KindleAppClient {
         }
     }
 
+    /// Controls shown only while Kindle's toolbars cover the page.  Which of them
+    /// exist depends on the book and on the reading aids in use.
+    private static let toolbarIdentifiers: Set<String> = [
+        "BookmarkButton", "PlayPause", "PageLocationText", "BluePage"
+    ]
+
+    /// Appears once the toolbars have finished closing.
+    private static let fullPageIdentifiers: Set<String> = ["bookmark-full-page-view"]
+
+    private func contains(_ identifiers: Set<String>, in element: AXUIElement,
+                          depth: Int = 0) -> Bool {
+        guard depth <= 10 else { return false }
+        if let identifier = stringAttribute(kAXIdentifierAttribute, of: element),
+           identifiers.contains(identifier) { return true }
+        return elementsAttribute(kAXChildrenAttribute, of: element).contains {
+            contains(identifiers, in: $0, depth: depth + 1)
+        }
+    }
+
+    private func wait(seconds: TimeInterval, until condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while !condition() {
+            if Date() >= deadline { return false }
+            Thread.sleep(forTimeInterval: 0.05)
+        }
+        return true
+    }
+
+    /// Close the toolbars which a click or tap on the page opens.  Until they
+    /// close, Kindle ignores page keys or applies them late.
+    private func closeToolbar() throws {
+        guard let application, let appElement,
+              let window = elementAttribute(kAXMainWindowAttribute, of: appElement),
+              contains(Self.toolbarIdentifiers, in: window)
+        else { return }
+        try post(53, to: application)  // Escape
+        guard wait(seconds: 2, until: { !contains(Self.toolbarIdentifiers, in: window) }) else {
+            throw BridgeFailure(code: "KINDLE_TOOLBAR_OPEN",
+                                message: "Close the Kindle.app toolbar and try again.")
+        }
+        // Keys sent during the closing animation (about 0.3 s) are lost too.
+        _ = wait(seconds: 0.8) { contains(Self.fullPageIdentifiers, in: window) }
+        Thread.sleep(forTimeInterval: 0.1)
+    }
+
+    private func post(_ keyCode: CGKeyCode, to application: NSRunningApplication) throws {
+        guard let source = CGEventSource(stateID: .hidSystemState),
+              let down = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true),
+              let up = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false)
+        else {
+            throw BridgeFailure(code: "INPUT_FAILED", message: "Could not create a Kindle key event.")
+        }
+        down.postToPid(application.processIdentifier)
+        Thread.sleep(forTimeInterval: 0.02)
+        up.postToPid(application.processIdentifier)
+    }
+
     func turn(_ direction: PageDirection, pollMilliseconds: Int,
               stableSamples: Int, timeoutMilliseconds: Int) throws -> KindlePage {
         guard let application else {
             throw BridgeFailure(code: "TARGET_DISCONNECTED", message: "Attach to Kindle.app first.")
         }
+        try closeToolbar()
         let before = try capturePage()
-        guard let source = CGEventSource(stateID: .hidSystemState),
-              let down = CGEvent(keyboardEventSource: source,
-                                 virtualKey: direction.keyCode, keyDown: true),
-              let up = CGEvent(keyboardEventSource: source,
-                               virtualKey: direction.keyCode, keyDown: false)
-        else {
-            throw BridgeFailure(code: "INPUT_FAILED", message: "Could not create a Kindle page-turn event.")
-        }
-        down.postToPid(application.processIdentifier)
-        Thread.sleep(forTimeInterval: 0.02)
-        up.postToPid(application.processIdentifier)
+        try post(direction.keyCode, to: application)
 
         let poll = max(pollMilliseconds, 25)
         let timeout = max(timeoutMilliseconds, poll)
