@@ -25,19 +25,29 @@
 (defcustom reader-http-speech-prebuffer 8
   "Seconds of received audio to accumulate before playback."
   :type 'number)
-(defcustom reader-http-speech-player "ffplay"
+(defcustom reader-http-speech-player
+  (let ((local-player (expand-file-name ".venv/bin/ffplay" reader-companion-directory)))
+    (if (file-executable-p local-player) local-player "ffplay"))
   "FFplay executable; one process plays the entire PCM stream."
   :type 'string)
-(defcustom reader-http-speech-english-backend "kokoro"
-  "Server backend for English."
-  :type '(choice (const "kokoro") (const "macos")))
+(defcustom reader-http-speech-english-backend
+  (if (and (eq system-type 'darwin)
+           (string-prefix-p "x86_64" system-configuration))
+      "macos"
+    "kokoro")
+  "Server backend for English when my-read is not loaded.
+With my-read, `my-read-set-english-speech-backend' selects the engine."
+  :type '(choice (const "kokoro") (const "macos") (const "irodori")))
 (defcustom reader-http-speech-japanese-backend "macos"
-  "Server backend for Japanese."
+  "Server backend for Japanese when my-read is not loaded.
+With my-read, `my/read-japanese-speech-backend' selects the engine."
   :type '(choice (const "macos") (const "kokoro") (const "irodori")))
 (defcustom reader-http-speech-english-speed 1.0
-  "English speed multiplier, from 0.5 to 2.0." :type 'number)
+  "English speed multiplier (0.5-2.0, 3.0 with irodori) without my-read.
+With my-read, use `my-read-change-speed'." :type 'number)
 (defcustom reader-http-speech-japanese-speed 1.0
-  "Japanese speed multiplier, from 0.5 to 2.0." :type 'number)
+  "Japanese speed multiplier (0.5-2.0, 3.0 with irodori) without my-read.
+With my-read, use `my-read-change-speed'." :type 'number)
 (defcustom reader-http-speech-language "en"
   "Language used by the buffer's HTTP speech commands."
   :type '(choice (const "en") (const "ja")))

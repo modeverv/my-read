@@ -10,15 +10,16 @@ Emacs Lispから呼び出すPython・Swift・Objective-C実装、アプリ、音
 | `my-read-k2/bridge/` | Kindle Accessibilityを読むSwift package |
 | `speech-http-app/` | 生成サーバーを操作するmacOS app |
 | `playback-app/` | 再生専用のmacOS app |
-| `assets/` | ローカル参照音声（asuka.wavはGit対象外） |
+| `assets/` | ローカル参照音声（asuka.wavと自動生成のirodori-default.wavはGit対象外） |
 | `pyproject.toml`, `requirements-playback.txt` | Python依存関係 |
 | `uv.lock` | ルートのlockfileへの相対リンク（正本は一つ） |
 
 リポジトリルートから:
 
 ```sh
-uv sync --directory companion-implementations --locked --inexact --extra japanese
-make run
+mise install
+mise exec -- make setup
+make run # Apple Siliconのみ：MLX版Kokoro
 make speech-server
 make speech-gui
 make speech-playback-setup
@@ -26,6 +27,10 @@ make speech-playback
 make my-read-k-build
 make my-read-speech-build
 ```
+
+Intel Macでは `make speech-server` でmacOS標準音声を使用します。
+Python 3.12とuv・ffmpegはルートの `mise.toml` で管理しています。
+miseがシェルで有効でない場合は `mise exec -- make ...` を使用してください。
 
 直接 `python -m speech_http...` を実行する場合は、このディレクトリを作業場所にします。
 `.venv/` と各 `build/`・`.build/` もこの配下に作成します。MakefileのPython実行は

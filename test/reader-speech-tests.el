@@ -117,7 +117,7 @@
     (insert "This is an English sentence.")
     (my/read--configure-speech-language)
     (should (equal my/read-source-language "en"))
-    (should (eq kokoro-reader-backend 'kokoro))
+    (should (eq kokoro-reader-backend (default-value 'kokoro-reader-backend)))
     (should (equal kokoro-reader-macos-voice "Samantha"))
     (should-not (local-variable-p 'kokoro-reader-backend))
     (should-not (local-variable-p 'kokoro-reader-macos-voice))
@@ -198,7 +198,7 @@
           (my/read--configure-speech-language)
           (cl-letf (((symbol-function 'completing-read)
                      (lambda (_prompt candidates &rest _args)
-                       (should (equal candidates '("kokoro" "macos")))
+                       (should (equal candidates '("kokoro" "irodori" "macos")))
                        "macos")))
             (call-interactively #'my-read-set-english-speech-backend))
           (should (eq kokoro-reader-backend 'macos))
@@ -212,7 +212,7 @@
             (should (equal kokoro-reader-model "irodori-tts")))
           (my-read-set-english-speech-backend 'kokoro)
           (should (eq kokoro-reader-backend 'kokoro))
-          (should-error (my-read-set-english-speech-backend 'irodori)
+          (should-error (my-read-set-english-speech-backend 'say)
                         :type 'user-error)
           (should (eq kokoro-reader-backend 'kokoro)))))))
 
@@ -431,6 +431,7 @@
 
 (ert-deftest my-read-irodori-reference-profile-and-speed-stay-japanese ()
   (let ((my/read-japanese-speech-backend 'macos)
+        (my/read-irodori-voice "default")
         (my/read-japanese-irodori-speed 1.0)
         (my/read-japanese-kokoro-speed 1.1)
         (kokoro-reader-backend 'kokoro)
@@ -445,7 +446,7 @@
       (should (eq kokoro-reader-backend 'irodori))
       (let ((payload (json-parse-string (kokoro-reader--payload "日本語です。"))))
         (should (equal (gethash "model" payload) "irodori-tts"))
-        (should (equal (gethash "voice" payload) "asuka")))
+        (should (equal (gethash "voice" payload) "default")))
       (my-read-change-japanese-speed 1.3)
       (should (= kokoro-reader-speed 1.3))
       (should (= my/read-japanese-irodori-speed 1.3))
@@ -1155,14 +1156,618 @@
       (setq-local my/read-source-language language)
       (let ((my/read-japanese-speech-backend 'macos)
             (kokoro-reader-backend 'kokoro)
+            (english-reading-mode--continuous-state nil)
+            (english-reading-mode--active-speech nil)
+            (kokoro-reader--overlay nil)
             changed)
         (cl-letf (((symbol-function 'read-number) (lambda (&rest _) (if (equal language "en") 1.2 400)))
-                  ((symbol-function 'my/read--change-language-speed)
-                   (lambda (lang rate &optional backend) (setq changed (list lang rate backend)))))
+                  ((symbol-function 'my/read--set-speech-speed)
+                   (lambda (lang backend rate) (setq changed (list lang backend rate)))))
           (call-interactively #'my-read-change-speed)
-          (should (equal changed (if (equal language "en") '("en" 1.2 t) '("ja" 400 nil)))))))))
+          (should (equal changed (if (equal language "en") '("en" kokoro 1.2) '("ja" macos 400)))))))))
 
-(ert-deftest my-read-change-speed-is-only-interactive-speed-command ()
+(ert-deftest my-read-language-speed-wrappers-are-not-commands ()
   (should (commandp 'my-read-change-speed))
   (should-not (commandp 'my-read-change-english-speed))
   (should-not (commandp 'my-read-change-japanese-speed)))
+
+(ert-deftest my-read-speed-multiplier-limit-depends-on-backend ()
+  (let ((my/read-japanese-speech-backend 'irodori)
+        (my/read-japanese-irodori-speed 1.0)
+        (my/read-japanese-kokoro-speed 1.0)
+        (kokoro-reader-speed 1.0)
+        (english-reading-mode--continuous-state nil)
+        (english-reading-mode--active-speech nil)
+        (kokoro-reader--overlay nil)
+        prompt)
+    (cl-letf (((symbol-function 'my/read--stop-speech-using) #'ignore))
+      (my/read--set-speech-speed "ja" 'irodori 3.0)
+      (should (= my/read-japanese-irodori-speed 3.0))
+      (should (equal (cadr (should-error (my/read--set-speech-speed "ja" 'irodori 3.01)
+                                         :type 'user-error))
+                     "音声合成の速度は0.5〜3.0で入力してください"))
+      (should (= my/read-japanese-irodori-speed 3.0))
+      (my/read--set-speech-speed "ja" 'kokoro 2.0)
+      (should (= my/read-japanese-kokoro-speed 2.0))
+      (should (equal (cadr (should-error (my/read--set-speech-speed "ja" 'kokoro 2.01)
+                                         :type 'user-error))
+                     "音声合成の速度は0.5〜2.0で入力してください"))
+      (should-error (my/read--set-speech-speed "en" 'kokoro 2.5) :type 'user-error)
+      (should (= my/read-japanese-kokoro-speed 2.0))
+      (with-temp-buffer
+        (setq-local my/read-source-language "ja")
+        (cl-letf (((symbol-function 'read-number)
+                   (lambda (text &rest _) (setq prompt text) 2.5)))
+          (call-interactively #'my-read-change-speed))
+        (should (string-match-p "0\\.5〜3\\.0倍" prompt))
+        (should (= my/read-japanese-irodori-speed 2.5))
+        ;; The value above Kokoro's 2.0 limit reaches the request unclamped.
+        (should (= kokoro-reader-speed 2.5))
+        (should (= (gethash "speed" (json-parse-string (kokoro-reader--payload "日本語")))
+                   2.5))
+        (setq my/read-japanese-speech-backend 'kokoro)
+        (cl-letf (((symbol-function 'read-number)
+                   (lambda (text &rest _) (setq prompt text) 1.5)))
+          (call-interactively #'my-read-change-speed))
+        (should (string-match-p "0\\.5〜2\\.0倍" prompt))))))
+
+;;; Speed changes follow the engine that actually speaks.
+
+(require 'reader-http-speech-transport)
+
+(defmacro my-read-speed-test--quiet (&rest body)
+  "Run BODY with no active speech and recorded stop calls in `stops'."
+  `(let ((english-reading-mode--continuous-state nil)
+         (english-reading-mode--active-speech nil)
+         (kokoro-reader--overlay nil)
+         (stops 0))
+     (ignore stops)
+     (cl-letf (((symbol-function 'english-reading-mode-stop-continuous)
+                (lambda (&optional _quiet)
+                  (cl-incf stops)
+                  (setq english-reading-mode--continuous-state nil))))
+       ,@body)))
+
+(defvar my-read-speed-test--prompts nil)
+
+(defun my-read-speed-test--read-number (answer)
+  "Return a `read-number' stub answering ANSWER and recording its arguments."
+  (lambda (prompt &optional default &rest _)
+    (push (list prompt default) my-read-speed-test--prompts)
+    answer))
+
+(ert-deftest my-read-english-irodori-profile-keeps-its-own-voice-and-speed ()
+  (my-read-speed-test--quiet
+   (let ((kokoro-reader-backend 'irodori)
+         (kokoro-reader-model "mlx-community/Kokoro-82M-bf16")
+         (kokoro-reader-voice "bf_emma")
+         (kokoro-reader-lang-code "b")
+         (kokoro-reader-speed 1.2)
+         (my/read-irodori-voice "default")
+         (my/read-english-irodori-speed 2.5)
+         (my/read-japanese-speech-backend 'irodori)
+         (my/read-japanese-irodori-speed 2.0)
+         (english-reading-mode--continuous-state nil)
+         (kokoro-reader--overlay nil))
+     (with-temp-buffer
+       (insert "An English sentence.")
+       (my/read--configure-speech-language "en")
+       (should (equal (list kokoro-reader-backend kokoro-reader-model
+                            kokoro-reader-voice kokoro-reader-speed)
+                      '(irodori "irodori-tts" "default" 2.5)))
+       (let ((payload (json-read-from-string
+                       (reader-http-speech-transport--explicit-payload "Text."))))
+         (should (equal (alist-get 'language payload) "en"))
+         (should (equal (alist-get 'backend payload) "irodori"))
+         (should (equal (alist-get 'voice payload) "default"))
+         (should (= (alist-get 'speed payload) 2.5)))
+       (let ((options (reader-http-speech-transport--language-options)))
+         (should (equal (alist-get 'backend (alist-get 'en options)) "irodori"))
+         (should (= (alist-get 'speed (alist-get 'en options)) 2.5))
+         (should (= (alist-get 'speed (alist-get 'ja options)) 2.0)))
+       (should (eq (my/read--speed-variable "en" 'irodori)
+                   'my/read-english-irodori-speed))
+       (should (= (my/read--speed-multiplier-max 'irodori) 3.0))
+       (my-read-change-english-speed 2.75)
+       (should (= my/read-english-irodori-speed 2.75))
+       (should (= kokoro-reader-speed 2.75))
+       (should (= (default-value 'kokoro-reader-speed) 1.2))
+       (should (= my/read-japanese-irodori-speed 2.0))
+       ;; Switching English back to Kokoro restores its own profile.
+       (my-read-set-english-speech-backend 'kokoro)
+       (should (equal (list kokoro-reader-backend kokoro-reader-model
+                            kokoro-reader-voice kokoro-reader-speed)
+                      '(kokoro "mlx-community/Kokoro-82M-bf16" "bf_emma" 1.2)))
+       (my-read-set-english-speech-backend 'irodori)
+       (should (equal kokoro-reader-voice "default"))
+       (should (= kokoro-reader-speed 2.75))))))
+
+(ert-deftest reader-http-unconfigured-buffer-uses-irodori-profile-not-kokoro-voice ()
+  ;; With English defaulting to Irodori, a buffer my-read never configured
+  ;; (e.g. *scratch*) must not send the Kokoro voice bf_emma to Irodori.
+  (let ((kokoro-reader-backend 'irodori)
+        (kokoro-reader-voice "bf_emma")
+        (kokoro-reader-lang-code "b")
+        (kokoro-reader-speed 1.0)
+        (my/read-irodori-voice "default")
+        (my/read-english-irodori-speed 2.5)
+        (my/read-japanese-irodori-speed 2.0))
+    (with-temp-buffer
+      (insert "Hello world.")
+      (let ((payload (json-read-from-string
+                      (reader-http-speech-transport--explicit-payload "Hello world."))))
+        (should (equal (alist-get 'language payload) "en"))
+        (should (equal (alist-get 'voice payload) "default"))
+        (should (= (alist-get 'speed payload) 2.5)))
+      (should (equal (my/read--speech-profile) '("en" irodori)))
+      ;; A buffer configured by my-read keeps its own profile.
+      (my/read--configure-speech-language "en")
+      (setq-local kokoro-reader-speed 1.75)
+      (should (= (alist-get 'speed (json-read-from-string
+                                    (reader-http-speech-transport--explicit-payload "Hi.")))
+                 1.75)))))
+
+(ert-deftest my-read-english-profile-updates-other-detected-languages ()
+  (my-read-speed-test--quiet
+   (let ((kokoro-reader-backend 'irodori)
+         (kokoro-reader-model "mlx-community/Kokoro-82M-bf16")
+         (kokoro-reader-voice "bf_emma")
+         (kokoro-reader-speed 1.2)
+         (my/read-irodori-voice "default")
+         (my/read-english-irodori-speed 2.5)
+         (english-reading-mode--continuous-state nil)
+         (kokoro-reader--overlay nil))
+     (with-temp-buffer
+       (my/read--configure-speech-language "fr")
+       (should (equal my/read-source-language "fr"))
+       (should (equal kokoro-reader-model "irodori-tts"))
+       (my/read--set-speech-speed "en" 'irodori 2.75)
+       (should (= kokoro-reader-speed 2.75))
+       (my-read-set-english-speech-backend 'kokoro)
+       (should (equal my/read-source-language "fr"))
+       (should (equal (list kokoro-reader-backend kokoro-reader-model kokoro-reader-voice)
+                      '(kokoro "mlx-community/Kokoro-82M-bf16" "bf_emma")))))))
+
+(ert-deftest my-read-change-speed-follows-buffer-irodori-when-global-is-macos ()
+  ;; The reported bug: Irodori speaks, yet the global setting says macOS.
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'irodori)
+         (my/read-japanese-irodori-speed 1.0)
+         (my/read-japanese-macos-rate 300)
+         (my-read-speed-test--prompts nil))
+     (with-temp-buffer
+       (insert "日本語の本文です。")
+       (my/read--configure-speech-language "ja")
+       (setq my/read-japanese-speech-backend 'macos)
+       (cl-letf (((symbol-function 'read-number)
+                  (my-read-speed-test--read-number 1.5)))
+         (call-interactively #'my-read-change-speed))
+       (pcase-let ((`(,prompt ,default) (car my-read-speed-test--prompts)))
+         (should (string-match-p "日本語 Irodori" prompt))
+         (should (string-match-p "0\\.5〜3\\.0倍" prompt))
+         (should (= default 1.0)))
+       (should (= my/read-japanese-irodori-speed 1.5))
+       (should (= my/read-japanese-macos-rate 300))
+       (should (= kokoro-reader-speed 1.5))
+       (let ((payload (json-read-from-string
+                       (reader-http-speech-transport--explicit-payload "本文"))))
+         (should (equal (alist-get 'backend payload) "irodori"))
+         (should (= (alist-get 'speed payload) 1.5)))
+       ;; The Lisp API resolves the same engine.
+       (my-read-change-japanese-speed 2.5)
+       (should (= my/read-japanese-irodori-speed 2.5))
+       (should (= my/read-japanese-macos-rate 300))))))
+
+(ert-deftest my-read-change-speed-follows-buffer-macos-when-global-is-irodori ()
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'macos)
+         (my/read-japanese-irodori-speed 1.0)
+         (my/read-japanese-macos-rate 300)
+         (my-read-speed-test--prompts nil))
+     (with-temp-buffer
+       (my/read--configure-speech-language "ja")
+       (setq my/read-japanese-speech-backend 'irodori)
+       (cl-letf (((symbol-function 'read-number)
+                  (my-read-speed-test--read-number 420)))
+         (call-interactively #'my-read-change-speed))
+       (pcase-let ((`(,prompt ,default) (car my-read-speed-test--prompts)))
+         (should (string-match-p "日本語 macOS say" prompt))
+         (should (string-match-p "毎分語数" prompt))
+         (should (= default 300)))
+       (should (= my/read-japanese-macos-rate 420))
+       (should (= kokoro-reader-macos-rate 420))
+       (should (= my/read-japanese-irodori-speed 1.0))))))
+
+(ert-deftest my-read-change-speed-from-pdf-view-targets-hidden-japanese-text ()
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'irodori)
+         (my/read-japanese-irodori-speed 1.0)
+         (kokoro-reader-speed 1.0)
+         (reader-http-speech-transport-mode t)
+         (helper (generate-new-buffer " *speed pdf text*"))
+         (my-read-speed-test--prompts nil))
+     (unwind-protect
+         (with-temp-buffer
+           (insert "%PDF-1.7 binary")
+           (setq major-mode 'pdf-view-mode)
+           (setq-local english-reading-mode--pdf-text-buffer helper)
+           (with-current-buffer helper
+             (insert "日本語のPDF本文です。")
+             (goto-char (point-min))
+             (setq-local my/read-http-auto-language t)
+             (my/read--configure-speech-language))
+           (cl-letf (((symbol-function 'read-number)
+                      (my-read-speed-test--read-number 1.8)))
+             (call-interactively #'my-read-change-speed))
+           (should (string-match-p "日本語 Irodori"
+                                   (caar my-read-speed-test--prompts)))
+           (should (= my/read-japanese-irodori-speed 1.8))
+           (should (= (default-value 'kokoro-reader-speed) 1.0))
+           ;; No language side effect on the visible PDF buffer.
+           (should-not my/read-source-language)
+           (with-current-buffer helper
+             (let* ((request (json-read-from-string
+                              (reader-http-speech-transport--payload "日本語")))
+                    (ja (alist-get 'ja (alist-get 'language_options request))))
+               (should (equal (alist-get 'backend ja) "irodori"))
+               (should (= (alist-get 'speed ja) 1.8)))))
+       (kill-buffer helper)))))
+
+(ert-deftest my-read-change-speed-in-kindle-auto-mode-uses-text-language ()
+  ;; The Kindle bridge reports en, but the server reads Japanese text in ja.
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'irodori)
+         (my/read-japanese-irodori-speed 1.0)
+         (kokoro-reader-speed 1.0)
+         (reader-http-speech-transport-mode t)
+         (my-read-speed-test--prompts nil))
+     (with-temp-buffer
+       (insert "吾輩は猫である。名前はまだ無い。")
+       (goto-char (point-min))
+       (setq major-mode 'my-read-k-document-mode)
+       (setq-local my/read-source-language "en")
+       (should (equal (my/read--speech-profile) '("ja" irodori)))
+       (cl-letf (((symbol-function 'read-number)
+                  (my-read-speed-test--read-number 1.6)))
+         (call-interactively #'my-read-change-speed))
+       (should (= my/read-japanese-irodori-speed 1.6))
+       (should (= (default-value 'kokoro-reader-speed) 1.0))))))
+
+(ert-deftest my-read-change-speed-from-utility-buffer-targets-speaking-book ()
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'irodori)
+         (my/read-japanese-irodori-speed 1.0)
+         (kokoro-reader-speed 1.0)
+         (book (generate-new-buffer " *speed book*"))
+         (my-read-speed-test--prompts nil))
+     (unwind-protect
+         (progn
+           (with-current-buffer book
+             (insert "日本語の本です。")
+             (my/read--configure-speech-language))
+           (setq english-reading-mode--continuous-state (list :buffer book))
+           (with-temp-buffer
+             (insert "An English lookup entry.")
+             (cl-letf (((symbol-function 'read-number)
+                        (my-read-speed-test--read-number 1.4)))
+               (call-interactively #'my-read-change-speed))
+             (should (string-match-p "日本語 Irodori"
+                                     (caar my-read-speed-test--prompts)))
+             (should-not my/read-source-language))
+           (should (= stops 1))
+           (should (= my/read-japanese-irodori-speed 1.4))
+           (should (= (buffer-local-value 'kokoro-reader-speed book) 1.4))
+           (should (= (default-value 'kokoro-reader-speed) 1.0)))
+       (kill-buffer book)))))
+
+(ert-deftest my-read-change-speed-only-updates-buffers-using-that-engine ()
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'kokoro)
+         (my/read-japanese-kokoro-speed 1.0)
+         (my/read-japanese-irodori-speed 1.0)
+         (kokoro (generate-new-buffer " *speed kokoro*"))
+         (irodori (generate-new-buffer " *speed irodori*")))
+     (unwind-protect
+         (progn
+           (with-current-buffer kokoro (my/read--configure-speech-language "ja"))
+           (setq my/read-japanese-speech-backend 'irodori)
+           (with-current-buffer irodori
+             (my/read--configure-speech-language "ja")
+             (my/read--set-speech-speed "ja" 'irodori 2.5))
+           (should (= (buffer-local-value 'kokoro-reader-speed irodori) 2.5))
+           (should (= (buffer-local-value 'kokoro-reader-speed kokoro) 1.0))
+           (should (= my/read-japanese-kokoro-speed 1.0))
+           ;; Kokoro keeps its own 2.0 limit.
+           (with-current-buffer kokoro
+             (should-error (my-read-change-speed 2.5) :type 'user-error)))
+       (kill-buffer kokoro)
+       (kill-buffer irodori)))))
+
+(ert-deftest my-read-speed-up-and-down-step-within-engine-limits ()
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'irodori)
+         (my/read-japanese-irodori-speed 2.9)
+         (my/read-japanese-macos-rate 300)
+         (kokoro-reader-backend 'kokoro)
+         (kokoro-reader-speed 0.6)
+         messages)
+     (cl-letf (((symbol-function 'message)
+                (lambda (format &rest args)
+                  (push (apply #'format-message format args) messages))))
+       (with-temp-buffer
+         (my/read--configure-speech-language "ja")
+         (my-read-speed-up)
+         (should (= my/read-japanese-irodori-speed 3.0))
+         (should (string-prefix-p "日本語 Irodori: 3.0倍" (car messages)))
+         (my-read-speed-up)
+         (should (= my/read-japanese-irodori-speed 3.0))
+         (my-read-speed-down)
+         (should (= my/read-japanese-irodori-speed 2.75))
+         (should (string-prefix-p "日本語 Irodori: 2.75倍" (car messages))))
+       (with-temp-buffer
+         (setq my/read-japanese-speech-backend 'macos)
+         (my/read--configure-speech-language "ja")
+         (my-read-speed-up)
+         (should (= my/read-japanese-macos-rate 330))
+         (should (string-prefix-p "日本語 macOS say: 330語/分" (car messages)))
+         (my-read-speed-down)
+         (should (= my/read-japanese-macos-rate 297)))
+       (with-temp-buffer
+         (my/read--configure-speech-language "en")
+         (my-read-speed-down)
+         (should (= (default-value 'kokoro-reader-speed) 0.5))
+         (my-read-speed-down)
+         (should (= (default-value 'kokoro-reader-speed) 0.5))
+         (should (string-prefix-p "英語 Kokoro: 0.5倍" (car messages))))))))
+
+(ert-deftest my-read-change-speed-restarts-continuous-reading-at-current-position ()
+  (let ((my/read-japanese-speech-backend 'irodori)
+        (my/read-japanese-irodori-speed 1.0)
+        (my/read-speed-change-resume t)
+        (english-reading-mode--active-speech nil)
+        (kokoro-reader--overlay nil)
+        (english-reading-mode--continuous-state nil)
+        stopped restarted)
+    (with-temp-buffer
+      (my/read--configure-speech-language "ja")
+      (setq english-reading-mode--continuous-state
+            (list :buffer (current-buffer) :window (selected-window)
+                  :frame (selected-frame)))
+      (cl-letf (((symbol-function 'english-reading-mode--continuous-live-p)
+                 (lambda () t))
+                ((symbol-function 'english-reading-mode-stop-continuous)
+                 (lambda (&optional quiet)
+                   (push quiet stopped)
+                   (setq english-reading-mode--continuous-state nil)))
+                ((symbol-function 'english-reading-mode-continuous-read)
+                 (lambda ()
+                   (push (list (current-buffer) kokoro-reader-speed) restarted))))
+        (my-read-change-speed 1.5))
+      (should (equal stopped '(nil)))
+      (should (equal restarted (list (list (current-buffer) 1.5)))))))
+
+(ert-deftest my-read-speed-step-commands-have-reader-keys ()
+  (should (commandp 'my-read-speed-up))
+  (should (commandp 'my-read-speed-down))
+  (should (eq (lookup-key english-reading-mode-map (kbd "C-c +"))
+              #'my-read-speed-up))
+  (should (eq (lookup-key english-reading-mode-map (kbd "C-c -"))
+              #'my-read-speed-down)))
+
+;;; Review follow-ups: one profile per change, server language rule,
+;;; PDF reading position, buffer speeds, step limits, one restart.
+
+(ert-deftest my-read-change-speed-keeps-prompted-engine-when-speech-moves ()
+  ;; Speech moves from Japanese to English while the prompt is open.
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'irodori)
+         (my/read-japanese-irodori-speed 1.0)
+         (kokoro-reader-backend 'kokoro)
+         (kokoro-reader-speed 1.0)
+         (reader-http-speech-transport-mode t)
+         (my-read-speed-test--prompts nil))
+     (with-temp-buffer
+       (setq major-mode 'my-read-k-document-mode)
+       (setq-local my/read-source-language "en")
+       (setq english-reading-mode--active-speech
+             (list :buffer (current-buffer) :text "吾輩は猫である。"))
+       (cl-letf (((symbol-function 'read-number)
+                  (lambda (prompt &optional default &rest _)
+                    (push (list prompt default) my-read-speed-test--prompts)
+                    (setq english-reading-mode--active-speech
+                          (list :buffer (current-buffer)
+                                :text "This is English text."))
+                    1.5)))
+         (call-interactively #'my-read-change-speed))
+       (should (string-match-p "日本語 Irodori" (caar my-read-speed-test--prompts)))
+       (should (= my/read-japanese-irodori-speed 1.5))
+       (should (= (default-value 'kokoro-reader-speed) 1.0))))))
+
+(ert-deftest my-read-speech-language-follows-server-rule ()
+  (should (equal (my/read--text-language "吾輩は猫である。") "ja"))
+  (should (equal (my/read--text-language "ｶﾀｶﾅ") "ja"))
+  (should (equal (my/read--text-language "㐀") "ja"))
+  (should (equal (my/read--text-language "Hello.") "en"))
+  (should-not (my/read--text-language "１２３。"))
+  (should-not (my/read--text-language "……"))
+  ;; No letters: the server falls back to the buffer's language.
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'irodori)
+         (kokoro-reader-backend 'kokoro)
+         (reader-http-speech-transport-mode t))
+     (with-temp-buffer
+       (insert "１２３。")
+       (goto-char (point-min))
+       (setq major-mode 'eww-mode)
+       (setq-local my/read-source-language "ja")
+       (should (equal (my/read--speech-profile) '("ja" irodori)))
+       (setq-local my/read-source-language "en")
+       (should (equal (my/read--speech-profile) '("en" kokoro)))))))
+
+(ert-deftest my-read-speech-profile-of-unconfigured-buffer-uses-global-engine ()
+  (let ((my/read-japanese-speech-backend 'irodori)
+        (kokoro-reader-backend 'kokoro)
+        (english-reading-mode--active-speech nil))
+    (with-temp-buffer
+      (insert "設定していない日本語のバッファ。")
+      (should (equal (my/read--speech-profile) '("en" kokoro))))))
+
+(ert-deftest my-read-speech-profile-of-pdf-uses-reading-position ()
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'irodori)
+         (kokoro-reader-backend 'kokoro)
+         (reader-http-speech-transport-mode t)
+         (helper (generate-new-buffer " *speed pdf text*"))
+         (fresh (generate-new-buffer " *speed pdf text 2*")))
+     (unwind-protect
+         (progn
+           (with-current-buffer helper
+             (insert "Introduction to Statistics\n\n日本語の本文です。")
+             (goto-char (point-min))
+             (setq-local my/read-http-auto-language t)
+             (my/read--configure-speech-language))
+           ;; The hidden buffer's point is on the English title, but the
+           ;; reader is on a Japanese page.
+           (with-temp-buffer
+             (setq major-mode 'pdf-view-mode)
+             (setq-local english-reading-mode--pdf-text-buffer helper)
+             (let ((pdf (current-buffer)))
+               (cl-letf (((symbol-function 'english-reading-mode-current-text-location)
+                          (lambda (&optional buffer)
+                            (should (eq buffer pdf))
+                            (list "日本語の本文です。" helper 29 38))))
+                 (should (equal (my/read--speech-profile pdf) '("ja" irodori)))
+                 ;; The hidden buffer itself maps back to its PDF.
+                 (should (equal (my/read--speech-profile helper) '("ja" irodori))))))
+           ;; Text not extracted yet: never read the raw PDF bytes.
+           (with-temp-buffer
+             (insert "%PDF-1.7 binary")
+             (setq major-mode 'pdf-view-mode)
+             (let ((pdf (current-buffer)))
+               (cl-letf (((symbol-function 'english-reading-mode-current-text-location)
+                          (lambda (&optional _buffer)
+                            (with-current-buffer fresh
+                              (insert "日本語の本文です。")
+                              (setq-local my/read-http-auto-language t)
+                              (my/read--configure-speech-language))
+                            (with-current-buffer pdf
+                              (setq-local english-reading-mode--pdf-text-buffer fresh))
+                            (list "日本語の本文です。" fresh 1 10))))
+                 (should (equal (my/read--speech-profile pdf) '("ja" irodori)))))))
+       (kill-buffer helper)
+       (kill-buffer fresh)))))
+
+(ert-deftest my-read-speed-steps-start-from-buffer-speed-and-respect-limits ()
+  (my-read-speed-test--quiet
+   (let ((my/read-japanese-speech-backend 'macos)
+         (my/read-japanese-macos-rate 540)
+         (my/read-japanese-kokoro-speed 2.4)
+         messages)
+     (cl-letf (((symbol-function 'message)
+                (lambda (format &rest args)
+                  (push (apply #'format-message format args) messages))))
+       (with-temp-buffer
+         (my/read--configure-speech-language "ja")
+         ;; Re-evaluating init changes the global value, not this buffer.
+         (setq my/read-japanese-macos-rate 300)
+         (my-read-speed-up)
+         (should (= my/read-japanese-macos-rate 594))
+         (should (= kokoro-reader-macos-rate 594)))
+       (with-temp-buffer
+         (setq my/read-japanese-macos-rate 300.0)
+         (my/read--configure-speech-language "ja")
+         (my-read-speed-up)
+         (should (eql my/read-japanese-macos-rate 330)))
+       (with-temp-buffer
+         (setq my/read-japanese-speech-backend 'kokoro)
+         (my/read--configure-speech-language "ja")
+         ;; Above Kokoro's limit: speeding up never slows down.
+         (my-read-speed-up)
+         (should (= my/read-japanese-kokoro-speed 2.4))
+         (should (string-match-p "上限です" (car messages)))
+         (my-read-speed-down)
+         (should (= my/read-japanese-kokoro-speed 2.0)))))))
+
+(ert-deftest my-read-english-speed-change-keeps-buffers-on-global-speed ()
+  (my-read-speed-test--quiet
+   (let ((kokoro-reader-backend 'kokoro)
+         (kokoro-reader-speed 1.0))
+     (with-temp-buffer
+       (my/read--configure-speech-language "en")
+       (my-read-change-speed 1.25)
+       (should (= kokoro-reader-speed 1.25))
+       (should-not (local-variable-p 'kokoro-reader-speed))
+       (setq-default kokoro-reader-speed 1.5)
+       (should (= kokoro-reader-speed 1.5))))))
+
+(ert-deftest my-read-speed-steps-restart-reading-once ()
+  (let ((my/read-japanese-speech-backend 'irodori)
+        (my/read-japanese-irodori-speed 1.0)
+        (my/read-speed-change-resume t)
+        (english-reading-mode--active-speech nil)
+        (kokoro-reader--overlay nil)
+        (english-reading-mode--continuous-state nil)
+        (my/read--speed-resume-timer nil)
+        (my/read--speed-resume-state nil)
+        (stops 0) restarted)
+    (unwind-protect
+        (with-temp-buffer
+          (my/read--configure-speech-language "ja")
+          (setq english-reading-mode--continuous-state
+                (list :buffer (current-buffer) :window (selected-window)
+                      :frame (selected-frame)))
+          (cl-letf (((symbol-function 'english-reading-mode--continuous-live-p)
+                     (lambda () t))
+                    ((symbol-function 'english-reading-mode-stop-continuous)
+                     (lambda (&optional _quiet)
+                       (cl-incf stops)
+                       (setq english-reading-mode--continuous-state nil)))
+                    ((symbol-function 'english-reading-mode-continuous-read)
+                     (lambda ()
+                       (push (list (current-buffer) kokoro-reader-speed) restarted))))
+            (with-temp-buffer
+              ;; Pressed from another pane: the pending restart is the target.
+              (my-read-speed-up))
+            (my-read-speed-up)
+            (my-read-speed-up)
+            (should (= stops 1))
+            (should-not restarted)
+            (should (timerp my/read--speed-resume-timer))
+            (my/read--resume-after-speed-steps)
+            (should-not my/read--speed-resume-timer)
+            (should (= my/read-japanese-irodori-speed 1.75))
+            (should (equal restarted (list (list (current-buffer) 1.75))))))
+      (when (timerp my/read--speed-resume-timer)
+        (cancel-timer my/read--speed-resume-timer)))))
+
+(ert-deftest my-read-speed-restart-keeps-pdf-reading-position ()
+  ;; Roll mode: the window top still shows page 2 while speech is on page 3.
+  (let ((english-reading-mode--continuous-state nil)
+        (helper (generate-new-buffer " *speed pdf resume*"))
+        pages)
+    (unwind-protect
+        (with-temp-buffer
+          (setq major-mode 'pdf-view-mode)
+          (setq-local english-reading-mode--pdf-text-buffer helper)
+          (setq-local english-reading-mode--pdf-page 3)
+          (setq-local english-reading-mode--pdf-text-point 500)
+          (cl-letf (((symbol-function 'english-reading-mode--pdf-page-count)
+                     (lambda () 10))
+                    ((symbol-function 'english-reading-mode--pdf-current-page)
+                     (lambda () 2))
+                    ((symbol-function 'english-reading-mode--pdf-page-start)
+                     (lambda (page) (* page 100)))
+                    ((symbol-function 'english-reading-mode-continuous-read)
+                     (lambda ()
+                       (english-reading-mode--pdf-sync)
+                       (push (list english-reading-mode--pdf-page
+                                   english-reading-mode--pdf-text-point)
+                             pages))))
+            (should (my/read--resume-continuous
+                     (list :buffer (current-buffer) :window (selected-window)
+                           :frame (selected-frame))))
+            (should (equal pages '((3 500))))
+            ;; A manual start still follows the displayed page.
+            (english-reading-mode--pdf-sync)
+            (should (= english-reading-mode--pdf-page 2))))
+      (kill-buffer helper))))

@@ -91,15 +91,21 @@ Emacsのネイティブ音声ブリッジは、ダウンロードしたWAVの連
 (my-read-set-speech-language 'ja)   ; 日本語で読む
 (my-read-set-speech-language 'en)   ; 英語で読む
 (my-read-set-speech-language nil)   ; 自動判定に戻す
-(my-read-change-japanese-speed 300) ; 日本語macOS音声: 語/分
-(my-read-change-english-speed 1.2)  ; 英語Kokoro: 倍率
+(my-read-change-japanese-speed 1.25) ; 日本語: 読み上げ中のエンジンの単位（Irodori/Kokoroは倍率、macOSは語/分）
+(my-read-change-english-speed 1.2)   ; 英語Kokoro: 倍率
 ```
+
+対話的には `M-x my-read-change-speed`、または読書ペインの `C-c +` / `C-c -` を使います。
+サーバーが言語を判定するモード（Kindle／EWW／PDF）でも、送信される `language_options` の
+日本語・英語プロファイルは同じ `my/read-japanese-*-speed` などの設定から作られます。
+`reader-http-speech-japanese-speed` などの `reader-http-speech-*` 速度設定は、
+my-readを読み込まない単独利用時だけ使われます。
 
 言語変更は読書本文ペインで行います。設定変更時に古い先読みを破棄し、`s` / `SPC` で再開すると
 新しい設定を送ります。macOS音声は `rate` に既存の語/分設定（540など）をそのまま送ります。
 ブリッジ内では直接合成と同じ式 `AVSpeechUtteranceDefaultSpeechRate * rate / 180` で
 AVSpeechの速度範囲に変換・制限します。旧 `say` と実時間の速さが完全に一致する保証はありません。
-Kokoro/Irodoriは `speed` に0.5〜2.0の倍率を送ります。声・バックエンド・英語の発音言語コードも
+Kokoroは `speed` に0.5〜2.0、Irodoriは0.5〜3.0の倍率を送ります。声・バックエンド・英語の発音言語コードも
 バッファの設定を毎回取得します。日本語Irodoriは既存の [Irodori手順](README-irodori.md) を参照してください。
 
 サーバー側はユーザーごとの言語・速度を固定保持せず、リクエストの値で合成します。
@@ -136,9 +142,9 @@ curl -N http://127.0.0.1:8765/v1/speech/stream \
 | `text` | 本文、1〜24,000文字 |
 | `language` | `auto` / `ja` / `en`（省略時は従来どおり `en`） |
 | `backend` | `macos` / `kokoro` / `irodori`。既定は日本語macos、英語kokoro |
-| `voice` | 省略時はKyoko / bf_emma / jf_alpha / asukaを言語と方式に応じて選択 |
+| `voice` | 省略時はKyoko / bf_emma / jf_alpha / defaultを言語と方式に応じて選択。irodoriは`default`または`asuka` |
 | `rate` | macOS専用の正の整数（語/分）。指定時はspeedより優先 |
-| `speed` | 0.5〜2.0の倍率。既定1.0 |
+| `speed` | 倍率。既定1.0。irodoriは0.5〜3.0（1倍で生成後に伸縮）、他は0.5〜2.0 |
 | `lang_code` | 英語 `a` / `b`、日本語 `j`。省略可能 |
 
 応答は `application/x-ndjson`（1行1JSON）です。
@@ -254,7 +260,7 @@ GUIだけで起動したサーバーの検証にも使えます。
 | Irodori | 日本語 / asuka | 成功、4.72秒 |
 | macOS | 日本語 / Kyoko | LANアドレスへのPOSTで成功、2.19秒 |
 
-Irodoriは現在日本語のみ、参照音声は `companion-implementations/assets/asuka.wav` です。英語はKokoroまたはmacOSを使います。
+Irodoriは日本語・英語とも使えます。既定の声`default`はIrodoriが生成した`companion-implementations/assets/irodori-default.wav`（なければ自動生成）、`asuka`は`companion-implementations/assets/asuka.wav`を参照します。
 待受は `*:8765`。同じMacからLANアドレス `192.168.11.30` 経由のHTTP/WAV取得は成功しました。
 登録済みの別LANマシン3台はSSH接続がタイムアウトしたため、別マシンからの到達確認は未完了です。
 同じMacのLANアドレスに接続できることだけでは、別端末側の経路・ファイアウォールまでは検証できません。

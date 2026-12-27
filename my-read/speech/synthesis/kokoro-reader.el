@@ -56,7 +56,7 @@
 
 (defcustom kokoro-reader-speed
   1.0
-  "Synthesis speed, normally between 0.5 and 2.0."
+  "Synthesis speed, normally between 0.5 and 2.0 (Irodori: up to 3.0)."
   :type 'number)
 
 (defcustom kokoro-reader-volume
@@ -74,7 +74,11 @@
   "Path to the macOS audio player."
   :type 'file)
 
-(defcustom kokoro-reader-backend 'kokoro
+(defcustom kokoro-reader-backend
+  (if (and (eq system-type 'darwin)
+           (string-prefix-p "x86_64" system-configuration))
+      'macos
+    'kokoro)
   "Speech backend used for the current buffer.
 `kokoro' renders WAV chunks through the local HTTP server.  `macos' renders
 with Apple `AVSpeechSynthesizer'.  `irodori' uses the local API to route
